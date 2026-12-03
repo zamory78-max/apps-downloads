@@ -66,6 +66,9 @@ nav a.wa{color:#04210f;background:var(--wa);padding:5px 16px;border-radius:99px;
 .ledger::after,.card::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,#ffffff1c 50%,transparent 58%);transform:translateX(130%);animation:sweep 6s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
 
 /* filters */
+.grp{display:flex;align-items:baseline;gap:12px;margin:38px 0 16px;padding-bottom:10px;border-bottom:1px solid #ffffff1f}
+.grp h3{font:700 clamp(22px,3vw,30px)/1.2 var(--display);margin:0}
+.grp span{color:#94a3b8;font-size:14px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0 26px}
 .chip{padding:7px 18px;border-radius:99px;border:1.5px solid var(--line);background:#ffffff08;color:var(--muted);font:500 15px var(--body);cursor:pointer;transition:all .2s}
 .chip:hover{color:var(--ink);border-color:#ffffff55}
@@ -135,6 +138,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
     <a class="brand" href="#top">تطبيقات زمورة</a>
     <nav aria-label="التنقل">
       <a href="#apps">التطبيقات</a>
+      <a href="store/">المتجر</a>
       <a class="wa" id="waTop" href="#contact">واتساب</a>
     </nav>
   </div>
@@ -144,8 +148,8 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
   <div class="wrap">
     <section class="hero" aria-labelledby="h1">
       <div>
-        <h1 id="h1">ستة عشر تطبيقاً، <em>جاهزة للتحميل</em></h1>
-        <p>ألعاب وأدوات للهاتف وللتلفاز وللعائلة. لكل تطبيق رابط تحميل مباشر، وشرح للتثبيت والاستخدام، وفيديو توضيحي.</p>
+        <h1 id="h1"><span id="cnt">16</span> تطبيقاً، <em>جاهزة للتحميل</em></h1>
+        <p>تعليم وأعمال وتطبيقات دينية وألعاب، للهاتف وللتلفاز وللحاسوب. لكل تطبيق رابط تحميل مباشر، وشرح للتثبيت والاستخدام، وفيديو توضيحي.</p>
         <div class="btnrow">
           <a class="btn primary" href="#apps">تصفح التطبيقات</a>
           <a class="btn wa" href="#contact" id="heroWa">اسأل عبر واتساب</a>
@@ -194,7 +198,7 @@ const APPS = [
     steps:["حمّل tv-launcher.apk على الجهاز، أو انقله بفلاشة، أو استخدم تطبيق Downloader على التلفاز.","فعّل «التثبيت من مصادر غير معروفة» ثم ثبّت الملف.","من الإعدادات اختر «تعيين كلاونشر افتراضي» وحدد Zemoura Launcher.","اختر المدينة وطريقة حساب الصلاة من الإعدادات."]
   },
   {
-    id:"mawashi", cat:"tools", c:["#16a34a","#ca8a04"], name:"مواشي الجزائر", repo:"mawashi-dz",
+    id:"mawashi", cat:"biz", c:["#16a34a","#ca8a04"], name:"مواشي الجزائر", repo:"mawashi-dz",
     os:["Android"], kind:"أداة",
     desc:"إدارة القطيع بالعدّ الذكي، مع المبيعات والمحاسبة في تطبيق واحد. تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["تسجيل رؤوس القطيع ومتابعتها","العدّ الذكي","سجل المبيعات","المحاسبة والأرباح"],
@@ -235,7 +239,7 @@ const APPS = [
     steps:["حمّل mutaba.apk وثبّته.","افتح التطبيق وسجّل الدخول إلى حساب فيسبوك.","ستظهر لك خلاصة الصفحات التي تتابعها مباشرة، وتجد باقي الخيارات في القائمة بالأسفل."]
   },
   {
-    id:"mukallaf", cat:"tools", c:["#0d9488","#84cc16"], name:"مُكَلَّف", repo:"mukallaf",
+    id:"mukallaf", cat:"biz", c:["#0d9488","#84cc16"], name:"مُكَلَّف", repo:"mukallaf",
     os:["Android","Windows"], kind:"أداة",
     desc:"متابعة التكليفات والمبالغ المسلَّمة والمصاريف والأرباح، وتقسيمها بين صاحب المال والمُكلَّف. تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["تتبع التكليفات والمبالغ المسلَّمة","المصاريف والأرباح","تقسيم الربح بين الطرفين","تحديثات تُثبَّت فوق النسخة القديمة بدون حذف"],
@@ -254,7 +258,7 @@ const APPS = [
     steps:["حمّل khazzouna.apk وثبّته.","افتح اللعبة واختر دورك: مختبئ أو باحث."]
   },
   {
-    id:"islamictv", cat:"tv", c:["#10b981","#0891b2"], name:"My Tube", repo:"IslamicTV",
+    id:"islamictv", cat:"faith", c:["#10b981","#0891b2"], name:"My Tube", repo:"IslamicTV",
     os:["Android","Android TV","Windows"], kind:"قنوات",
     desc:"تطبيق واحد للهاتف والتابلت وأجهزة Android TV لمشاهدة القنوات الإسلامية وفيديوهات يوتيوب بدون اقتراحات. تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["واجهة للهاتف وواجهة للتلفاز بالريموت","شبكة قنوات وتصنيفات وبحث ومفضلة","مشغل يدعم HLS وDASH وMP4","قوائم قنوات من رابط JSON أو M3U","فيديوهات قنوات YouTube بدون اقتراحات","إعدادات محمية بكلمة مرور"],
@@ -267,7 +271,7 @@ const APPS = [
     note:"تعرض النسخة آخر 15 فيديو من كل قناة. لعرض كل فيديوهات القناة ضع مفتاح YouTube Data API مجاني من الإعدادات."
   },
   {
-    id:"adhan", cat:"tools", c:["#0f766e","#d4a017"], name:"زمورة أذان", repo:"zamoura-adhan",
+    id:"adhan", cat:"faith", c:["#0f766e","#d4a017"], name:"زمورة أذان", repo:"zamoura-adhan",
     os:["Android"], kind:"أذان ومصحف",
     desc:"مواقيت الصلاة والأذان في وقته مع القبلة والمصحف الشريف واختبار الحفظ، كل ذلك بواجهة عربية.",
     feat:["مواقيت تُحسب داخل الجهاز دون إنترنت (طريقة الجزائر)","أذان في الوقت بالضبط بأصوات متعددة وتفعيل لكل صلاة","بوصلة قبلة حية","المصحف الشريف بروايتي حفص وورش","تسجيل الحفظ واختبار بالتسميع الصوتي"],
@@ -276,7 +280,7 @@ const APPS = [
     note:"يحتاج بعض الأجهزة (شاومي، سامسونج، هواوي) استثناء التطبيق من توفير البطارية ليصدح الأذان في وقته."
   },
   {
-    id:"mawaqit", cat:"tv", c:["#1d4ed8","#f59e0b"], name:"زمورة مواقيت", repo:"zemoura-mawaqit",
+    id:"mawaqit", cat:"faith", c:["#1d4ed8","#f59e0b"], name:"زمورة مواقيت", repo:"zemoura-mawaqit",
     os:["Android TV","Web"], kind:"شاشة المسجد",
     desc:"شاشة مخصصة للمساجد تعرض الساعة وأوقات الصلاة في الجزائر، وتعمل على التلفاز دون إنترنت.",
     feat:["مواقيت بمعايير وزارة الشؤون الدينية (فجر 18° وعشاء 17°)","69 ولاية و1541 بلدية بإحداثياتها مضمّنة في التطبيق","يعمل دون إنترنت، ويكمل من آخر وقت محفوظ بعد انقطاع الكهرباء","تشغيل تلقائي مع إقلاع التلفاز وشاشة سوداء بين الصلوات","تحكم كامل بجهاز الريموت"],
@@ -285,7 +289,7 @@ const APPS = [
     note:"المواقيت محسوبة محليًا بمعايير الجزائر؛ قارنها بالتقويم الرسمي لمسجدك قبل الاعتماد."
   },
   {
-    id:"zemmora", cat:"learn", c:["#2563eb","#7c3aed"], name:"زمورة تعلم اللغات", repo:"zemmora-language-learning",
+    id:"zemmora", cat:"edu", c:["#2563eb","#7c3aed"], name:"زمورة تعلم اللغات", repo:"zemmora-language-learning",
     os:["Android","iPhone","Web"], kind:"تعليم",
     desc:"تعلّم الإنجليزية من المبتدئ إلى المتقدّم بالدارجة الجزائرية، بدروس مصوّرة وقصص للقراءة وحوارات للاستماع. تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["30 درساً في 5 مستويات (A1 إلى C1) مع بطاقات وصور ونطق","15 قصة و6 مقالات بكلمات مسطّرة وترجمة بالدارجة ودفتر كلمات","10 حوارات بصوتين وإملاء وتمارين استماع","21 سيناريو محادثة بمدرّس يفهم الدارجة (داخل Claude)","يعمل بدون إنترنت بعد التثبيت، وحجمه أقل من 100 كيلوبايت"],
@@ -294,7 +298,7 @@ const APPS = [
     note:"المحادثة الذكية والإملاء الصوتي يعملان فقط عند فتح التطبيق داخل Claude. أما النسخة المثبّتة فتعمل بكل أقسامها الأخرى، وتتحول المحادثة فيها إلى أسئلة تدريب بسيطة. النطق الصوتي يعتمد على محرّك الصوت في هاتفك."
   },
   {
-    id:"school", cat:"learn", c:["#ef4444","#10b981"], name:"زمورة سكول", repo:"zemoura-school",
+    id:"school", cat:"edu", c:["#ef4444","#10b981"], name:"زمورة سكول", repo:"zemoura-school",
     os:["Android","Web"], kind:"تعليم",
     desc:"مدرسة في الهاتف: دروس المنهاج الجزائري من التحضيري إلى السنة الخامسة ابتدائي، مع تمارين وألعاب ونطق صوتيّ. تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["6 أقسام: التحضيري ثمّ من السنة الأولى إلى الخامسة","أكثر من 1000 درس في كلّ المواد: العربية، الرياضيات، الإسلامية، العلمية، المدنية، التاريخ والجغرافيا، الفرنسية، الإنجليزية","نصوص من تأليفنا على مواضيع مقاطع الكتب الرسميّة","تمارين تفاعليّة وألعاب تعليميّة بعد كلّ درس","حساب مستقلّ لكلّ طفل حسب قسمه مع النجوم والتقدّم","يعمل بدون إنترنت، والنطق يعتمد على محرّك الصوت في الهاتف"],
@@ -302,7 +306,7 @@ const APPS = [
     steps:["حمّل zamoura-school.apk وثبّته (اسمح بالتثبيت من مصادر غير معروفة إن طلب الهاتف ذلك).","افتح التطبيق، واكتب اسم الطفل واختر قسمه.","اختر مادّة ثمّ درساً: تعلّم، شاهد، تمرّن، والعب.","لإضافة طفل آخر اضغط على اسم الطفل في الأعلى وأنشئ حساباً جديداً."]
   },
   {
-    id:"school2", cat:"learn", c:["#1d4ed8","#0ea5e9"], name:"زمورة سكول 2", repo:"zemoura-school-2",
+    id:"school2", cat:"edu", c:["#1d4ed8","#0ea5e9"], name:"زمورة سكول 2", repo:"zemoura-school-2",
     os:["Android","Web"], kind:"تعليم",
     desc:"النسخة الخاصّة بتلاميذ التعليم المتوسّط: دروس المنهاج الجزائري مادّةً مادّة، مع تمارين وألعاب ونطق، يرافقك فيها «أنس». تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["من السنة الأولى إلى الرابعة متوسّط (سنة الشهادة)","10 موادّ: العربية، الرياضيات، الفيزياء، علوم الطبيعة والحياة، الإسلامية، المدنية، التاريخ والجغرافيا، الإعلام الآلي، الفرنسية، الإنجليزية","في العربية: نصوص ونماذج إعراب وبلاغة وإنتاج كتابيّ","مولّدات تمارين لا تنتهي في الرياضيات: الأعداد النسبيّة، الكسور، المعادلات، الزوايا","حساب لكلّ تلميذ حسب سنته، مع النجوم وتتبّع التقدّم","يعمل بدون إنترنت"],
@@ -310,7 +314,7 @@ const APPS = [
     steps:["حمّل zamoura-school-2.apk وثبّته (اسمح بالتثبيت من مصادر غير معروفة إن طلب الهاتف ذلك).","افتح التطبيق، واكتب اسمك واختر سنتك في المتوسّط.","اختر المادّة ثمّ الدرس: تعلّم، شاهد، تمرّن، والعب.","يمكن إضافة حساب لأخ أو أخت من زرّ الاسم في الأعلى."]
   },
   {
-    id:"school3", cat:"learn", c:["#0f766e","#7c3aed"], name:"زمورة سكول 3", repo:"zemoura-school-3",
+    id:"school3", cat:"edu", c:["#0f766e","#7c3aed"], name:"زمورة سكول 3", repo:"zemoura-school-3",
     os:["Android","Web"], kind:"تعليم",
     desc:"النسخة الخاصّة بتلاميذ التعليم الثانوي: دروس المنهاج الجزائري مادّةً مادّة، مع تمارين وألعاب ونطق، ترافقك فيها «روفيدة». تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["السنة الأولى ثانوي بجذعيها، والسنة الثانية ثانوي: علوم تجريبيّة، وآداب وفلسفة — والثالثة تُضاف لاحقاً","كلّ موادّ الشعبة، ومنها الفلسفة في الثانية آداب: العربية وآدابها، الرياضيات، الفيزياء، علوم الطبيعة، التكنولوجيا، الإسلامية، التاريخ والجغرافيا، الإعلام الآلي، الفرنسية، الإنجليزية","في الأدب: نصوص من الجاهليّة إلى العصر الأمويّ مع القواعد والبلاغة والعروض","تمارين رياضيات وفيزياء تتجدّد تلقائيّاً","حساب لكلّ تلميذ حسب جذعه، مع النجوم وتتبّع التقدّم","يعمل بدون إنترنت"],
@@ -318,7 +322,7 @@ const APPS = [
     steps:["حمّل zamoura-school-3.apk وثبّته (اسمح بالتثبيت من مصادر غير معروفة إن طلب الهاتف ذلك).","افتح التطبيق، واكتب اسمك واختر جذعك المشترك.","اختر المادّة ثمّ الدرس: تعلّم، شاهد، تمرّن، والعب.","يمكن إضافة حساب لأخ أو أخت من زرّ الاسم في الأعلى."]
   },
   {
-    id:"home-budget", cat:"tools", c:["#0369a1","#0ea5e9"], name:"إدارة البيت", repo:"home-budget",
+    id:"home-budget", cat:"biz", c:["#0369a1","#0ea5e9"], name:"إدارة البيت", repo:"home-budget",
     os:["Windows","Android"], kind:"أداة",
     desc:"برنامج إدارة البيت المتكامل: تتبّع المصاريف والميزانية من الهاتف أو الحاسوب. تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["نسخة ويندوز ونسخة أندرويد","يتطلّب مفتاح تفعيل يُرسَل بعد الشراء"],
@@ -329,7 +333,7 @@ const APPS = [
     steps:["ويندوز: حمّل الملف وثبّته (إن ظهر تحذير SmartScreen اختر «مزيد من المعلومات» ثم «تشغيل على أي حال»).","أندرويد: حمّل home-budget.apk واسمح بالتثبيت من مصادر غير معروفة ثم ثبّته.","عند أول تشغيل أدخل مفتاح التفعيل الذي استلمته."]
   },
   {
-    id:"shop-orders", cat:"tools", c:["#b45309","#f59e0b"], name:"طلبيات المحل", repo:"shop-orders",
+    id:"shop-orders", cat:"biz", c:["#b45309","#f59e0b"], name:"طلبيات المحل", repo:"shop-orders",
     os:["Windows","Android"], kind:"أداة",
     desc:"طلبيات المحل: قائمة السلع حسب الموزع والفئة بدل الورقة. تجربة مجانية 5 أيام ثم يلزم التفعيل من المالك.",
     feat:["نسخة ويندوز ونسخة أندرويد","يتطلّب مفتاح تفعيل يُرسَل بعد الشراء"],
@@ -340,16 +344,16 @@ const APPS = [
     steps:["ويندوز: حمّل الملف وثبّته (إن ظهر تحذير SmartScreen اختر «مزيد من المعلومات» ثم «تشغيل على أي حال»).","أندرويد: حمّل shop-orders.apk واسمح بالتثبيت من مصادر غير معروفة ثم ثبّته.","عند أول تشغيل أدخل مفتاح التفعيل الذي استلمته."]
   }
 ];
-const CATS=[["all","الكل"],["tv","التلفاز"],["games","ألعاب"],["tools","أدوات"],["family","العائلة"],["learn","تعليم"]];
+const CATS=[["all","الكل"],["edu","📚 تعليم"],["faith","🕌 دين ومساجد"],["biz","💼 أعمال وإدارة"],["family","👨‍👩‍👧 العائلة"],["tv","📺 التلفاز"],["games","🎮 ألعاب"],["tools","🧰 أدوات"]];
+const ORDER=CATS.slice(1).map(c=>c[0]);
+APPS.sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));
 
 /* ===== العرض ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 
-function render(cat){
-  const list=APPS.filter(a=>cat==="all"||a.cat===cat||(cat==="tv"&&a.os.includes("Android TV")));
-  $("#apps").innerHTML=list.map((a,k)=>{
+function cardHTML(a,k){
     const i=APPS.indexOf(a)+1;
     return `<article class="card" id="${a.id}" style="--c1:${a.c[0]};--c2:${a.c[1]};--d:${(k*1.1).toFixed(1)}s;animation-delay:${(k*.08).toFixed(2)}s">
       <div class="media" data-id="${a.id}">
@@ -370,7 +374,18 @@ function render(cat){
         </details>
       </div>
     </article>`;
-  }).join("");
+}
+function render(cat){
+  let k=0;
+  if(cat==="all"){
+    $("#apps").innerHTML=CATS.slice(1).map(([c,l])=>{
+      const L=APPS.filter(a=>a.cat===c); if(!L.length) return "";
+      return `<div class="grp" id="g-${c}"><h3>${l}</h3><span>${L.length} ${L.length>2?"تطبيقات":L.length===2?"تطبيقان":"تطبيق"}</span></div>`+L.map(a=>cardHTML(a,k++)).join("");
+    }).join("");
+  }else{
+    const L=APPS.filter(a=>a.cat===cat||(cat==="tv"&&a.os.includes("Android TV")));
+    $("#apps").innerHTML=L.map(a=>cardHTML(a,k++)).join("");
+  }
 }
 
 $("#apps").addEventListener("click",e=>{
@@ -380,7 +395,7 @@ $("#apps").addEventListener("click",e=>{
   const v=m.querySelector("video"); try{v.play()}catch(_){}
 });
 
-$("#filters").innerHTML=CATS.map(([k,l],i)=>`<button class="chip" type="button" data-c="${k}" aria-pressed="${i===0}">${l}</button>`).join("");
+$("#filters").innerHTML=CATS.map(([k,l],i)=>`<button class="chip" type="button" data-c="${k}" aria-pressed="${i===0}">${l} <small>${k==="all"?APPS.length:APPS.filter(a=>a.cat===k||(k==="tv"&&a.os.includes("Android TV"))).length}</small></button>`).join("");
 $("#filters").addEventListener("click",e=>{
   const b=e.target.closest(".chip"); if(!b) return;
   document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));
@@ -398,6 +413,7 @@ const wa=WHATSAPP.replace(/\D/g,"");
 const link="https://wa.me/"+wa+"?text="+encodeURIComponent("السلام عليكم، عندي سؤال عن أحد تطبيقاتك.");
 ["#waBtn","#heroWa","#waTop"].forEach(s=>{$(s).href=link});
 $("#waText").textContent="+213 655 85 00 60";
+$("#cnt").textContent=APPS.length;
 render("all");
 </script>
 </body>
