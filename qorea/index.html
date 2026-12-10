@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a5c">
+<meta name="description" content="قرعة: تطبيق لتنظيم القرعة والتونتين (الجمعية الادخارية) ومتابعة المدفوعات والأدوار">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>قرعة · تنظيم التونتين</title>
+<style>
+:root{--ink:#1c2140;--mu:#6b7090;--bg:#faf6ec;--card:#fff;--bd:#e8e2d2;--nv:#1f2a5c;--nv2:#2d3b82;--go:#e0a526;--go2:#f6c855;--ok:#1f8a5b;--bad:#c4452b;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding-bottom:40px}
+header.top{background:linear-gradient(160deg,var(--nv),var(--nv2));color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 18px 22px;border-radius:0 0 26px 26px;display:flex;align-items:center;gap:12px}
+header.top h1{margin:0;font-size:22px;flex:1}
+header.top small{display:block;opacity:.8;font-size:13px}
+.ibtn{width:42px;height:42px;border-radius:14px;border:0;background:#ffffff22;color:#fff;font-size:20px;cursor:pointer}
+.wrap{padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 16px;font-weight:700;cursor:pointer;background:var(--nv);color:#fff;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.go{background:linear-gradient(135deg,var(--go),var(--go2));color:#2a1c00}
+.btn.line{background:#fff;color:var(--nv);border:1.5px solid var(--nv)}
+.btn.bad{background:#fff;color:var(--bad);border:1.5px solid #e9b9ae}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:14px;border-radius:12px}
+.btn[disabled]{opacity:.5}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:14px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#eef0fa;color:var(--nv)}
+.chip.ok{background:#dff3ea;color:var(--ok)}.chip.bad{background:#fbe5df;color:var(--bad)}.chip.go{background:#fbefcf;color:#8a6200}
+.bar{height:8px;background:#ece7d8;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--go),var(--ok));border-radius:9px;transition:width .3s}
+h2{font-size:17px;margin:18px 2px 8px}
+.empty{text-align:center;color:var(--mu);padding:34px 10px;border:1.5px dashed var(--bd);border-radius:var(--r)}
+.tabs{display:flex;gap:6px;margin:14px 16px 0;background:#efe9d9;border-radius:14px;padding:4px}
+.tabs button{flex:1;border:0;background:none;padding:9px 4px;border-radius:11px;font-weight:700;color:var(--mu);cursor:pointer;font-size:14px}
+.tabs button.on{background:#fff;color:var(--nv);box-shadow:0 1px 4px #0001}
+.hero{background:linear-gradient(150deg,#fff8e2,#fff);border:1.5px solid #f1dfa6;text-align:center;padding:18px}
+.hero .big{font-size:28px;font-weight:800;color:var(--nv);margin:2px 0}
+.pay{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f0ebdc}
+.pay:last-child{border:0}
+.tg{width:34px;height:34px;border-radius:50%;border:2px solid #cfc8b4;background:#fff;color:#fff;font-size:18px;font-weight:800;cursor:pointer;flex:none}
+.tg.on{background:var(--ok);border-color:var(--ok)}
+.num{width:30px;height:30px;border-radius:50%;background:#eef0fa;color:var(--nv);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.num.cur{background:var(--go);color:#2a1c00}.num.done{background:var(--ok);color:#fff}
+.mini{border:1.5px solid var(--bd);background:#fff;border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:15px}
+.fld{margin-bottom:12px}.fld label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px;font-weight:700}
+.fld input,.fld select,.fld textarea{width:100%;border:1.5px solid var(--bd);border-radius:12px;padding:11px 12px;background:#fff;outline:0}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--nv2)}
+.sheetbg{position:fixed;inset:0;background:#10153a99;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 22px)}
+.sheet h3{margin:0 0 12px;font-size:19px}
+.drawname{font-size:34px;font-weight:800;color:var(--nv);text-align:center;padding:26px 6px;min-height:100px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;transition:.25s;z-index:40;max-width:90%}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.lock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;padding:24px}
+.code{font-size:38px;font-weight:800;letter-spacing:3px;color:var(--nv);direction:ltr}
+.linkbtn{background:none;border:0;color:var(--mu);text-decoration:underline;cursor:pointer;padding:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheetroot"></div>
+<div id="toast" role="status"></div>
+<script>
+(function () {
+"use strict";
+/* ============ الإعدادات ============ */
+var LIC = { APP: "qorea", NAME: "قرعة", SERVER: "https://zemoura-lic.zamory78.workers.dev", TRIAL: 5, WHATSAPP: "213655850060",
+  PUB: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+sSif8CyRsQpaHBbopr/9x0RapD8fN8DUDPDuwPt5a5nLFQw9i11urIQWVWGriRvDnVH+K7FXXw8BP64MyjVFg==" };
+var DAY = 864e5, GRACE = 7 * DAY, SKEW = 3 * DAY, KEY = "qorea-v1";
+
+/* ============ تخزين ============ */
+var mem = {};
+function lg(k) { try { var v = localStorage.getItem(k); return v === null ? (mem[k] || null) : v; } catch (e) { return mem[k] || null; } }
+function ls(k, v) { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) { warnStorage = true; } }
+var warnStorage = false;
+var DB = (function () { try { var d = JSON.parse(lg(KEY)); if (d && Array.isArray(d.groups)) return d; } catch (e) {} return { groups: [], lastExport: 0 }; })();
+function save() { ls(KEY, JSON.stringify(DB)); }
+
+/* ============ أدوات ============ */
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+var fmt = function (n) { return Math.round(n).toLocaleString("en-US").replace(/,/g, " "); };
+var uid = function () { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); };
+var todayISO = function () { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function toast(m) { var t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove("on"); }, 2400); }
+function dfmt(ts) { return new Date(ts).toLocaleDateString("ar-DZ", { day: "numeric", month: "long", year: "numeric" }); }
+function phoneWa(p) { var d = String(p || "").replace(/\D/g, ""); if (!d) return ""; if (d.indexOf("00") === 0) d = d.slice(2); else if (d[0] === "0") d = "213" + d.slice(1); return d; }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var FREQ = { month: "شهريًا", week: "أسبوعيًا", two: "كل أسبوعين" };
+
+/* ============ منطق القرعة ============ */
+function G(id) { return DB.groups.filter(function (g) { return g.id === id; })[0]; }
+function mem_(g, id) { return g.members.filter(function (m) { return m.id === id; })[0]; }
+function cur(g) { var i = 0; while (i < g.order.length && g.received[i]) i++; return i; }
+function pot(g) { return g.amount * g.members.length; }
+function roundDate(g, i) {
+  var p = g.start.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  if (g.freq === "month") d.setUTCMonth(d.getUTCMonth() + i); else d.setUTCDate(d.getUTCDate() + i * (g.freq === "week" ? 7 : 14));
+  return d.getTime();
+}
+function paidCount(g, r) { return g.members.filter(function (m) { return g.paid[r + ":" + m.id]; }).length; }
+function arrears(g) {
+  var c = cur(g), out = [];
+  for (var r = 0; r < Math.min(c, g.order.length); r++) g.members.forEach(function (m) { if (!g.paid[r + ":" + m.id]) out.push({ r: r, m: m }); });
+  return out;
+}
+function parseMembers(txt) {
+  return String(txt || "").split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+    var m = l.match(/^(.*?)[\s,،:\-]*((?:\+|00)?\d[\d\s]{7,})$/), name = (m ? m[1] : l).trim(), ph = m ? m[2].replace(/\s/g, "") : "";
+    return { id: uid(), name: name.slice(0, 40) || "عضو", phone: ph };
+  });
+}
+
+/* ============ الترخيص (خادم زمورة) ============ */
+var P = "zl_" + LIC.APP + "_", lastErr = "";
+function lnow() { var t = Math.max(Date.now(), +lg(P + "seen") || 0); ls(P + "seen", t); return t; }
+function deviceCode() {
+  var d = lg("zl_dev");
+  if (!d || !/^[0-9A-F]{8}$/.test(d)) {
+    var a = new Uint8Array(4);
+    try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 4; i++) a[i] = Math.floor(Math.random() * 256); }
+    d = Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("").toUpperCase(); ls("zl_dev", d);
+  }
+  return d;
+}
+var CODE = deviceCode(), PRETTY = CODE.slice(0, 4) + "-" + CODE.slice(4);
+function trialStart() { var t = +lg(P + "t0") || 0; if (!t) { t = lnow(); ls(P + "t0", t); } return t; }
+function licStatus() {
+  var st = lg(P + "o_state"), until = +lg(P + "o_until") || 0, chk = +lg(P + "o_chk") || 0, t = lnow();
+  if (st === "revoked") return { s: "EXPIRED", why: "revoked" };
+  if (st === "active" && (until === 0 || t < until) && t - chk < GRACE) return { s: "LICENSED", until: until };
+  var left = LIC.TRIAL - Math.floor((t - trialStart()) / DAY);
+  return left > 0 ? { s: "TRIAL", left: left } : { s: "EXPIRED", why: st === "active" ? "ended" : "trial" };
+}
+function b64(str) { var b = atob(str), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function verify(msg, sig) {
+  var sub = window.crypto && window.crypto.subtle; if (!sub) return Promise.resolve(true);
+  return sub.importKey("spki", b64(LIC.PUB), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"])
+    .then(function (k) { return sub.verify({ name: "ECDSA", hash: "SHA-256" }, k, b64(sig), new TextEncoder().encode(msg)); }).catch(function () { return false; });
+}
+function licSync(name) {
+  var step = "net"; lastErr = "";
+  function fail() { lastErr = step; return null; }
+  var p = name != null
+    ? fetch(LIC.SERVER + "/req", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: LIC.APP, code: CODE, name: name }) })
+    : fetch(LIC.SERVER + "/status?app=" + LIC.APP + "&code=" + CODE);
+  return p.then(function (r) { step = "http " + r.status; return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j) return fail(); step = "answer"; if (j.code !== CODE) return fail(); step = "signature";
+    return verify(LIC.APP + ":" + CODE + "|" + j.state + "|" + j.until + "|" + j.ts, j.sig).then(function (ok) {
+      if (!ok) return fail();
+      if (Math.abs(Date.now() - j.ts) > SKEW) return "CLOCK";
+      ls(P + "o_state", j.state); ls(P + "o_until", j.until); ls(P + "o_chk", lnow()); return j.state;
+    });
+  }).catch(function () { return fail(); });
+}
+
+/* ============ الواجهة ============ */
+var UI = { view: "home", gid: null, tab: "now", sheet: null, lockMsg: "", lic: licStatus() };
+var licTimer = null;
+function licPoll() {
+  clearInterval(licTimer);
+  licTimer = setInterval(function () { sync(); }, UI.lic.s === "EXPIRED" ? 15000 : 6 * 3600000);
+}
+function sync(name) {
+  var before = JSON.stringify(UI.lic);
+  return licSync(name).then(function (r) { UI.lic = licStatus(); if (JSON.stringify(UI.lic) !== before) { licPoll(); render(); } return r; });
+}
+
+function head(title, sub, back) {
+  return '<header class="top">' + (back ? '<button class="ibtn" data-act="home" aria-label="رجوع">→</button>' : "") +
+    '<div class="grow"><small>' + esc(sub || "") + "</small><h1>" + esc(title) + '</h1></div><button class="ibtn" data-act="sheet" data-v="menu" aria-label="القائمة">⚙</button></header>';
+}
+function licBanner() {
+  var l = UI.lic, wa = '<button class="btn line sm" data-act="sheet" data-v="lic" style="margin-top:8px">اطلب التفعيل</button>';
+  if (l.s === "TRIAL") return '<div class="card"><b>تجربة مجانية: متبقّي ' + l.left + (l.left === 1 ? " يوم" : " أيام") + '</b><div class="mu">بعدها يلزم تفعيل الاشتراك لمواصلة الاستعمال.</div>' + wa + "</div>";
+  if (l.s === "LICENSED" && l.until && l.until - Date.now() < 7 * DAY) return '<div class="card"><b>ينتهي اشتراكك بعد ' + Math.max(1, Math.ceil((l.until - Date.now()) / DAY)) + ' أيام</b>' + wa + "</div>";
+  return "";
+}
+function home() {
+  var cards = DB.groups.map(function (g) {
+    var c = cur(g), n = g.order.length, done = c >= n, b = done ? null : mem_(g, g.order[c]);
+    return '<button class="card" data-act="open" data-id="' + g.id + '" style="display:block;width:100%;text-align:right;cursor:pointer">' +
+      '<div class="row"><div class="grow"><b style="font-size:18px">' + esc(g.name) + '</b><div class="mu">' + fmt(g.amount) + " دج " + FREQ[g.freq] + " · " + n + ' أعضاء</div></div><span class="chip ' + (done ? "ok" : "go") + '">' + (done ? "اكتملت" : "الدور " + (c + 1) + "/" + n) + "</span></div>" +
+      (done ? "" : '<div class="mu" style="margin-top:8px">المستفيد الآن: <b style="color:var(--ink)">' + esc(b ? b.name : "") + "</b> · المبلغ " + fmt(pot(g)) + " دج</div>" +
+        '<div class="bar"><i style="width:' + Math.round(paidCount(g, c) / n * 100) + '%"></i></div><div class="mu" style="margin-top:4px">دفع ' + paidCount(g, c) + " من " + n + "</div>") + "</button>";
+  }).join("");
+  var hint = DB.groups.length && Date.now() - (DB.lastExport || 0) > 14 * DAY ? '<div class="card mu">💾 بياناتك محفوظة في هذا الجهاز فقط. من ⚙ احفظ نسخة احتياطية من حين لآخر.</div>' : "";
+  return head("قرعة", "تنظيم التونتين والجمعيات") + '<div class="wrap">' + licBanner() + hint + (cards || '<div class="empty">لا توجد قرعة بعد.<br>أنشئ أول قرعة وأضف الأعضاء.</div>') +
+    '<button class="btn go" data-act="sheet" data-v="new" style="margin-top:6px">+ قرعة جديدة</button></div>';
+}
+function groupView() {
+  var g = G(UI.gid); if (!g) { UI.view = "home"; return home(); }
+  var tabs = [["now", "الدور الحالي"], ["order", "الأدوار"], ["members", "الأعضاء"], ["sum", "ملخص"]];
+  return head(g.name, fmt(g.amount) + " دج " + FREQ[g.freq], true) +
+    '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (UI.tab === t[0] ? "on" : "") + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+    '<div class="wrap">' + ({ now: tabNow, order: tabOrder, members: tabMembers, sum: tabSum }[UI.tab])(g) + "</div>";
+}
+function waBtn(g, m, r) {
+  var p = phoneWa(m.phone); if (!p) return "";
+  var b = mem_(g, g.order[r]), t = "السلام عليكم " + m.name + "، تذكير بدفع مساهمة قرعة «" + g.name + "» للدور " + (r + 1) + (b ? " (المستفيد: " + b.name + ")" : "") + " بمبلغ " + fmt(g.amount) + " دج. شكرًا.";
+  return '<a class="mini" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + p + "?text=" + encodeURIComponent(t) + '" aria-label="تذكير واتساب">💬</a>';
+}
+function tabNow(g) {
+  var c = cur(g), n = g.order.length;
+  if (c >= n) return '<div class="card hero"><div style="font-size:42px">🎉</div><div class="big">اكتملت القرعة</div><div class="mu">استلم جميع الأعضاء مبلغهم.</div></div><button class="btn go" data-act="restart">بدء دورة جديدة بنفس الأعضاء</button>';
+  var b = mem_(g, g.order[c]), pc = paidCount(g, c), all = pc === n;
+  var rows = g.members.map(function (m) {
+    var on = !!g.paid[c + ":" + m.id];
+    return '<div class="pay"><button class="tg ' + (on ? "on" : "") + '" data-act="pay" data-r="' + c + '" data-m="' + m.id + '" aria-label="' + (on ? "تراجع" : "تسجيل الدفع") + '">' + (on ? "✓" : "") + '</button><div class="grow"><b>' + esc(m.name) + "</b>" + (m.id === b.id ? ' <span class="chip go">المستفيد</span>' : "") + '<div class="mu">' + (on ? "دفع" : "لم يدفع بعد") + "</div></div>" + (on ? "" : waBtn(g, m, c)) + "</div>";
+  }).join("");
+  var ar = arrears(g), arh = ar.length ? "<h2>متأخرات من أدوار سابقة (" + ar.length + ")</h2><div class=\"card\">" + ar.map(function (a) {
+    return '<div class="pay"><button class="tg" data-act="pay" data-r="' + a.r + '" data-m="' + a.m.id + '" aria-label="تسجيل الدفع"></button><div class="grow"><b>' + esc(a.m.name) + '</b><div class="mu">الدور ' + (a.r + 1) + "</div></div>" + waBtn(g, a.m, a.r) + "</div>";
+  }).join("") + "</div>" : "";
+  return '<div class="card hero"><div class="mu">الدور ' + (c + 1) + " من " + n + " · " + dfmt(roundDate(g, c)) + '</div><div class="mu" style="margin-top:6px">المستفيد</div><div class="big">' + esc(b.name) + '</div><div style="font-weight:800;color:var(--ok)">' + fmt(pot(g)) + " دج</div>" +
+    '<div class="bar"><i style="width:' + Math.round(pc / n * 100) + '%"></i></div><div class="mu" style="margin-top:4px">دفع ' + pc + " من " + n + "</div></div>" +
+    '<div class="card">' + rows + "</div>" +
+    '<button class="btn go" data-act="deliver">' + (all ? "تسليم المبلغ إلى " : "تسليم المبلغ (لم يكتمل) إلى ") + esc(b.name) + "</button>" +
+    '<button class="btn line" data-act="pick" style="margin-top:8px">🎲 سحب القرعة لهذا الدور</button>' + arh;
+}
+function tabOrder(g) {
+  var c = cur(g), n = g.order.length;
+  var rows = g.order.map(function (id, i) {
+    var m = mem_(g, id), st = g.received[i] ? '<span class="chip ok">استلم ' + dfmt(g.received[i]) + "</span>" : i === c ? '<span class="chip go">الدور الحالي</span>' : '<span class="chip">قادم</span>';
+    var mv = i >= c && !g.received[i] ? '<button class="mini" data-act="mv" data-i="' + i + '" data-d="-1" ' + (i <= c ? "disabled" : "") + ' aria-label="للأعلى">▲</button><button class="mini" data-act="mv" data-i="' + i + '" data-d="1" ' + (i >= n - 1 ? "disabled" : "") + ' aria-label="للأسفل">▼</button>' : "";
+    return '<div class="pay"><div class="num ' + (g.received[i] ? "done" : i === c ? "cur" : "") + '">' + (i + 1) + '</div><div class="grow"><b>' + esc(m ? m.name : "؟") + '</b><div class="mu">' + dfmt(roundDate(g, i)) + "</div>" + st + "</div>" + mv + "</div>";
+  }).join("");
+  return '<div class="card">' + rows + '</div><button class="btn line" data-act="shuffle">🔀 ترتيب عشوائي للأدوار المتبقية</button>' +
+    (c > 0 ? '<button class="btn bad" data-act="undo" style="margin-top:8px">تراجع عن آخر تسليم</button>' : "");
+}
+function tabMembers(g) {
+  var c = cur(g), rows = g.members.map(function (m) {
+    var pos = g.order.indexOf(m.id), can = pos > c && !Object.keys(g.paid).some(function (k) { return k.split(":")[1] === m.id && g.paid[k]; });
+    return '<div class="pay"><div class="grow"><b>' + esc(m.name) + '</b><div class="mu" dir="ltr" style="text-align:right">' + esc(m.phone || "بلا هاتف") + '</div></div><button class="mini" data-act="editm" data-m="' + m.id + '" aria-label="تعديل">✎</button>' + (can ? '<button class="mini" data-act="delm" data-m="' + m.id + '" aria-label="حذف">🗑</button>' : "") + "</div>";
+  }).join("");
+  return '<div class="card">' + rows + '</div><div class="card"><b>إضافة عضو</b><div class="fld" style="margin-top:8px"><input id="nm" placeholder="الاسم" maxlength="40"></div><div class="fld"><input id="np" type="tel" placeholder="رقم الهاتف (اختياري، للتذكير عبر واتساب)" dir="ltr" style="text-align:right"></div><button class="btn" data-act="addm">إضافة</button>' +
+    '<div class="mu" style="margin-top:8px">يُضاف العضو الجديد في آخر الأدوار. لا يمكن حذف من دفع أو حلّ دوره.</div></div>';
+}
+function summaryText(g) {
+  var c = cur(g), n = g.order.length, b = c < n ? mem_(g, g.order[c]) : null, un = c < n ? g.members.filter(function (m) { return !g.paid[c + ":" + m.id]; }) : [];
+  return "📋 قرعة «" + g.name + "»\nالمبلغ: " + fmt(g.amount) + " دج " + FREQ[g.freq] + " · المجموع " + fmt(pot(g)) + " دج\n" +
+    (c >= n ? "✅ اكتملت القرعة" : "الدور " + (c + 1) + " من " + n + " — المستفيد: " + b.name + "\nدفع " + (n - un.length) + " من " + n + (un.length ? "\nلم يدفع: " + un.map(function (m) { return m.name; }).join("، ") : "\n✅ اكتملت المدفوعات")) +
+    "\n\nالترتيب:\n" + g.order.map(function (id, i) { var m = mem_(g, id); return (i + 1) + ". " + (m ? m.name : "") + (g.received[i] ? " ✅" : ""); }).join("\n");
+}
+function tabSum(g) {
+  var n = g.order.length, c = cur(g), paidTotal = 0, k; for (k in g.paid) if (g.paid[k]) paidTotal += g.amount;
+  var delivered = 0; for (var i = 0; i < n; i++) if (g.received[i]) delivered += (g.potAt && g.potAt[i]) || pot(g);
+  return '<div class="card"><div class="row"><div class="grow mu">المبلغ لكل دور</div><b>' + fmt(pot(g)) + ' دج</b></div><div class="row" style="margin-top:6px"><div class="grow mu">إجمالي ما جُمع</div><b>' + fmt(paidTotal) + ' دج</b></div><div class="row" style="margin-top:6px"><div class="grow mu">ما سُلِّم للمستفيدين</div><b>' + fmt(delivered) + ' دج</b></div><div class="row" style="margin-top:6px"><div class="grow mu">الأدوار المتبقية</div><b>' + (n - Math.min(c, n)) + "</b></div></div>" +
+    '<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(summaryText(g)) + '">مشاركة الحالة عبر واتساب</a>' +
+    '<button class="btn line" data-act="sheet" data-v="edit" style="margin-top:8px">تعديل اسم القرعة والمبلغ</button>' +
+    '<button class="btn bad" data-act="delg" style="margin-top:8px">حذف هذه القرعة</button>';
+}
+
+/* ---- النوافذ ---- */
+function fld(id, label, val, extra) { return '<div class="fld"><label for="' + id + '">' + label + '</label><input id="' + id + '" value="' + esc(val == null ? "" : val) + '" ' + (extra || "") + "></div>"; }
+function sheetHTML() {
+  var s = UI.sheet; if (!s) return ""; var b = "";
+  if (s.type === "new") b = "<h3>قرعة جديدة</h3>" + fld("gn", "اسم القرعة", "", 'placeholder="مثال: قرعة العائلة" maxlength="40"') + fld("ga", "مساهمة كل عضو (دج)", "", 'type="number" inputmode="numeric" min="1" placeholder="مثال: 10000"') +
+    '<div class="fld"><label for="gf">دورية الدفع</label><select id="gf"><option value="month">شهريًا</option><option value="week">أسبوعيًا</option><option value="two">كل أسبوعين</option></select></div>' + fld("gs", "تاريخ أول دور", todayISO(), 'type="date"') +
+    '<div class="fld"><label for="gm">الأعضاء (كل عضو في سطر، ويمكن كتابة رقم هاتفه بعد اسمه)</label><textarea id="gm" rows="6" placeholder="أحمد 0555123456&#10;فاطمة&#10;كريم 0661000000"></textarea></div>' +
+    '<div class="fld"><label for="go">ترتيب الأدوار</label><select id="go"><option value="rand">بالقرعة (عشوائي)</option><option value="same">حسب ترتيب الكتابة</option></select></div>' + (s.err ? '<div class="mu" style="color:var(--bad);font-weight:700;margin-bottom:8px">' + esc(s.err) + "</div>" : "") + '<button class="btn go" data-act="create">إنشاء القرعة</button>';
+  if (s.type === "edit") { var g = G(UI.gid); b = "<h3>تعديل القرعة</h3>" + fld("gn", "اسم القرعة", g.name, 'maxlength="40"') + fld("ga", "مساهمة كل عضو (دج)", g.amount, 'type="number" inputmode="numeric" min="1"') + '<button class="btn go" data-act="saveedit">حفظ</button>'; }
+  if (s.type === "draw") b = "<h3>🎲 سحب القرعة</h3><div class=\"drawname\" id=\"dn\">" + esc(s.result || "…") + '</div>' + (s.result ? '<button class="btn go" data-act="close">تم</button>' : '<div class="mu" style="text-align:center">جارٍ السحب…</div>');
+  if (s.type === "menu") b = menuHTML();
+  if (s.type === "lic") b = licSheet();
+  return '<div class="sheetbg" data-act="bg"><div class="sheet" role="dialog" aria-modal="true">' + b + (s.type === "draw" && !s.result ? "" : s.type === "draw" ? "" : '<button class="linkbtn" data-act="close" style="display:block;margin:10px auto 0">إغلاق</button>') + "</div></div>";
+}
+function licText() { var l = UI.lic; return l.s === "TRIAL" ? "تجربة مجانية (" + l.left + " أيام)" : l.s === "LICENSED" ? (l.until ? "ساري حتى " + dfmt(l.until) : "ساري بلا انتهاء") : "منتهٍ"; }
+function menuHTML() {
+  return "<h3>القائمة</h3><div class=\"card mu\">الاشتراك: <b style=\"color:var(--ink)\">" + licText() + '</b><br>رمز جهازك: <b dir="ltr" style="color:var(--ink)">' + PRETTY + '</b></div>' +
+    '<button class="btn line" data-act="sheet" data-v="lic">طلب تفعيل / تجديد الاشتراك</button><button class="btn line" data-act="export" style="margin-top:8px">💾 حفظ نسخة احتياطية</button>' +
+    '<label class="btn line" style="margin-top:8px;cursor:pointer">📂 استرجاع نسخة احتياطية<input id="imp" type="file" accept=".json,application/json" style="display:none"></label>' +
+    '<div class="mu" style="margin-top:12px;line-height:1.7">بياناتك محفوظة في هذا الجهاز فقط. احفظ نسخة احتياطية قبل تغيير الهاتف أو مسح بيانات المتصفح.</div>';
+}
+function licSheet() {
+  var wa = "https://wa.me/" + LIC.WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد تفعيل تطبيق قرعة. رمز التفعيل: " + PRETTY);
+  return "<h3>طلب تفعيل الاشتراك</h3><div class=\"code\" style=\"text-align:center\">" + PRETTY + '</div><div class="mu" style="line-height:1.7;margin:8px 0">يصل الطلب إلى البائع فيفعّل اشتراكك لمدة يتفق معك عليها.</div>' +
+    fld("lname", "اسمك", UI.sheet.name || "", 'maxlength="60" autocomplete="off"') + (UI.sheet.msg ? '<div class="mu" style="font-weight:700;margin-bottom:8px">' + esc(UI.sheet.msg) + "</div>" : "") +
+    '<button class="btn" data-act="licreq" ' + (UI.sheet.sending ? "disabled" : "") + ">" + (UI.sheet.sending ? "جارٍ الإرسال…" : "إرسال طلب التفعيل") + '</button><a class="btn line" style="margin-top:8px" target="_blank" rel="noopener" href="' + wa + '">مراسلة البائع عبر واتساب</a>';
+}
+function lockScreen() {
+  var l = UI.lic, wa = "https://wa.me/" + LIC.WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد تفعيل تطبيق قرعة. رمز التفعيل: " + PRETTY);
+  return '<div class="lock"><div style="font-size:48px">🎲</div><h1 style="margin:0">' + (l.why === "revoked" ? "تم إيقاف اشتراكك" : l.why === "ended" ? "انتهى اشتراكك" : "انتهت الفترة التجريبية") + '</h1><div class="mu">رمز تفعيل جهازك</div><div class="code">' + PRETTY + "</div>" +
+    '<div class="mu" style="line-height:1.7">اضغط «طلب التفعيل» وسيُفعَّل اشتراكك بعد موافقة البائع. أبقِ هذه الصفحة مفتوحة.</div><div class="fld"><input id="lname" value="' + esc(UI.lockName || "") + '" placeholder="اسمك" maxlength="60" style="text-align:center"></div>' +
+    '<button class="btn" data-act="licreq">طلب التفعيل</button>' + (UI.lockMsg ? '<div class="mu" style="font-weight:700">' + esc(UI.lockMsg) + "</div>" : "") +
+    '<a class="btn line" href="' + wa + '" target="_blank" rel="noopener">تواصل مع البائع عبر واتساب</a><button class="linkbtn" data-act="export">💾 حفظ نسخة من بياناتي</button></div>';
+}
+
+function render() {
+  var a = document.activeElement; if (a && a.id === "lname" && UI.lic.s === "EXPIRED") return;
+  $("#app").innerHTML = UI.lic.s === "EXPIRED" ? lockScreen() : UI.view === "group" ? groupView() : home();
+  $("#sheetroot").innerHTML = UI.lic.s === "EXPIRED" ? "" : sheetHTML();
+}
+
+/* ============ الأفعال ============ */
+var A = {
+  home: function () { UI.view = "home"; UI.sheet = null; render(); },
+  open: function (d) { UI.view = "group"; UI.gid = d.id; UI.tab = "now"; render(); window.scrollTo(0, 0); },
+  tab: function (d) { UI.tab = d.v; render(); },
+  sheet: function (d) { UI.sheet = { type: d.v, name: d.v === "lic" ? ((($("#lname") || {}).value) || "") : "" }; render(); },
+  close: function () { UI.sheet = null; render(); },
+  bg: function (d, e) { if (e.target.classList.contains("sheetbg") && !(UI.sheet && UI.sheet.type === "draw" && !UI.sheet.result)) A.close(); },
+  create: function () {
+    var name = $("#gn").value.trim(), amount = +$("#ga").value, ms = parseMembers($("#gm").value);
+    var err = !name ? "اكتب اسم القرعة" : !(amount > 0) ? "اكتب مبلغ المساهمة" : ms.length < 2 ? "أضف عضوين على الأقل" : ms.length > 60 ? "الحد الأقصى 60 عضوًا" : "";
+    if (err) { UI.sheet.err = err; var keep = { n: name, a: $("#ga").value, f: $("#gf").value, s: $("#gs").value, m: $("#gm").value, o: $("#go").value }; render(); $("#gn").value = keep.n; $("#ga").value = keep.a; $("#gf").value = keep.f; $("#gs").value = keep.s; $("#gm").value = keep.m; $("#go").value = keep.o; return; }
+    var ids = ms.map(function (m) { return m.id; }); if ($("#go").value === "rand") shuffle(ids);
+    var g = { id: uid(), name: name, amount: amount, freq: $("#gf").value, start: $("#gs").value || todayISO(), members: ms, order: ids, paid: {}, received: {}, created: Date.now() };
+    DB.groups.unshift(g); save(); UI.sheet = null; UI.view = "group"; UI.gid = g.id; UI.tab = "now"; render(); toast("تم إنشاء القرعة ✓");
+  },
+  saveedit: function () { var g = G(UI.gid), n = $("#gn").value.trim(), a = +$("#ga").value; if (!n || !(a > 0)) return toast("تحقق من البيانات"); g.name = n; g.amount = a; save(); UI.sheet = null; render(); toast("تم الحفظ ✓"); },
+  pay: function (d) { var g = G(UI.gid), k = d.r + ":" + d.m; if (g.paid[k]) delete g.paid[k]; else g.paid[k] = Date.now(); save(); render(); },
+  deliver: function () {
+    var g = G(UI.gid), c = cur(g), b = mem_(g, g.order[c]), pc = paidCount(g, c), n = g.order.length;
+    if (pc < n && !confirm("لم يدفع " + (n - pc) + " من الأعضاء. هل تسلّم المبلغ إلى " + b.name + " على أي حال؟")) return;
+    g.received[c] = Date.now(); (g.potAt = g.potAt || {})[c] = pot(g); save(); render(); toast("تم تسليم الدور " + (c + 1) + " ✓");
+  },
+  undo: function () { var g = G(UI.gid), c = cur(g); if (c > 0 && confirm("التراجع عن تسليم الدور " + c + "؟")) { delete g.received[c - 1]; save(); render(); } },
+  mv: function (d) {
+    var g = G(UI.gid), i = +d.i, j = i + +d.d; if (j < cur(g) || j >= g.order.length || g.received[j]) return;
+    var t = g.order[i]; g.order[i] = g.order[j]; g.order[j] = t; save(); render();
+  },
+  shuffle: function () {
+    var g = G(UI.gid), c = cur(g); if (g.order.length - c < 2) return toast("لا أدوار كافية للترتيب");
+    if (!confirm("إعادة ترتيب الأدوار المتبقية عشوائيًا؟")) return;
+    var rest = shuffle(g.order.slice(c)); g.order = g.order.slice(0, c).concat(rest); save(); render(); toast("تمت القرعة ✓");
+  },
+  pick: function () {
+    var g = G(UI.gid), c = cur(g), pool = g.order.slice(c); if (pool.length < 2) return toast("هذا آخر مستفيد");
+    UI.sheet = { type: "draw", result: "" }; render();
+    var el = $("#dn"), t = 0, h = setInterval(function () {
+      var m = mem_(g, pool[Math.floor(Math.random() * pool.length)]); if (el) el.textContent = m.name;
+      if (++t > 26) {
+        clearInterval(h);
+        var win = pool[Math.floor(Math.random() * pool.length)], pos = g.order.indexOf(win), x = g.order[c]; g.order[c] = win; g.order[pos] = x; save();
+        UI.sheet = { type: "draw", result: "🎉 " + mem_(g, win).name }; render();
+      }
+    }, 90);
+  },
+  addm: function () {
+    var g = G(UI.gid), n = $("#nm").value.trim(), p = $("#np").value.replace(/\s/g, ""); if (!n) return toast("اكتب الاسم"); if (g.members.length >= 60) return toast("الحد الأقصى 60 عضوًا");
+    var m = { id: uid(), name: n.slice(0, 40), phone: p }; g.members.push(m); g.order.push(m.id); save(); render(); toast("تمت الإضافة ✓");
+  },
+  editm: function (d) {
+    var g = G(UI.gid), m = mem_(g, d.m), n = prompt("اسم العضو", m.name); if (n === null) return; var p = prompt("رقم الهاتف (اختياري)", m.phone || ""); if (p === null) return;
+    m.name = n.trim().slice(0, 40) || m.name; m.phone = p.replace(/\s/g, ""); save(); render();
+  },
+  delm: function (d) {
+    var g = G(UI.gid), m = mem_(g, d.m); if (!confirm("حذف " + m.name + " من القرعة؟")) return;
+    g.members = g.members.filter(function (x) { return x.id !== m.id; }); g.order = g.order.filter(function (x) { return x !== m.id; });
+    Object.keys(g.paid).forEach(function (k) { if (k.split(":")[1] === m.id) delete g.paid[k]; }); save(); render();
+  },
+  delg: function () { var g = G(UI.gid); if (confirm("حذف قرعة «" + g.name + "» نهائيًا مع كل سجلاتها؟")) { DB.groups = DB.groups.filter(function (x) { return x !== g; }); save(); UI.view = "home"; render(); toast("تم الحذف"); } },
+  restart: function () {
+    var g = G(UI.gid); if (!confirm("بدء دورة جديدة؟ ستُصفَّر المدفوعات ويُعاد ترتيب الأدوار بالقرعة.")) return;
+    var ids = shuffle(g.members.map(function (m) { return m.id; })); g.order = ids; g.paid = {}; g.received = {}; g.start = todayISO(); save(); render(); toast("بدأت دورة جديدة ✓");
+  },
+  export: function () {
+    DB.lastExport = Date.now(); save();
+    var blob = new Blob([JSON.stringify({ app: "qorea", v: 1, data: DB })], { type: "application/json" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "qorea-" + todayISO() + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("تم حفظ النسخة ✓");
+  },
+  licreq: function () {
+    var inp = $("#lname"), name = ((inp && inp.value) || "").trim() || "قرعة";
+    function show(m, sending) { if (UI.sheet && UI.sheet.type === "lic") { UI.sheet.msg = m; UI.sheet.sending = sending; UI.sheet.name = name; } else { UI.lockMsg = m; UI.lockName = name; } var f = document.activeElement; if (f) f.blur(); render(); }
+    show("جارٍ إرسال الطلب…", true);
+    sync(name).then(function (r) {
+      show(r === "active" ? "تم التفعيل ✓" : r === "pending" ? "تم إرسال الطلب ✓ سيُفعَّل اشتراكك بعد موافقة البائع. أبقِ هذه الصفحة مفتوحة." : r === "revoked" ? "اشتراكك موقوف، تواصل مع البائع" : r === "CLOCK" ? "تحقق من التاريخ والوقت في جهازك ثم أعد المحاولة" : "تعذّر الاتصال بخادم التفعيل (" + (lastErr || "؟") + ")", false);
+    });
+  }
+};
+document.addEventListener("click", function (e) {
+  var t = e.target.closest("[data-act]"); if (!t || t.tagName === "A" && !t.dataset.act) return;
+  var f = A[t.dataset.act]; if (f) f(t.dataset, e);
+});
+document.addEventListener("change", function (e) {
+  if (e.target.id !== "imp" || !e.target.files[0]) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var j = JSON.parse(rd.result), d = j && j.app === "qorea" ? j.data : null;
+      if (!d || !Array.isArray(d.groups)) throw 0;
+      if (!confirm("سيُستبدل ما في هذا الجهاز بمحتوى النسخة (" + d.groups.length + " قرعة). متابعة؟")) return;
+      DB = d; DB.lastExport = Date.now(); save(); UI.sheet = null; UI.view = "home"; render(); toast("تم الاسترجاع ✓");
+    } catch (x) { toast("ملف غير صالح"); }
+  };
+  rd.readAsText(e.target.files[0]);
+});
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") sync(); });
+if (warnStorage) toast("تنبيه: التخزين غير متاح في هذا المتصفح");
+render(); sync(); licPoll();
+if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+})();
+</script>
+</body>
+</html>
