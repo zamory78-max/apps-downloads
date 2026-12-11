@@ -56,6 +56,14 @@ h2{font-size:17px;margin:18px 2px 8px}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 22px)}
 .sheet h3{margin:0 0 12px;font-size:19px}
 .drawname{font-size:34px;font-weight:800;color:var(--nv);text-align:center;padding:26px 6px;min-height:100px}
+.dlgbg{position:fixed;inset:0;background:#10153acc;display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.dlg{background:#fff;border-radius:22px;width:100%;max-width:380px;padding:20px 18px 16px;box-shadow:0 18px 50px #0006;animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.dlg h4{margin:0 0 6px;font-size:19px}.dlg p{margin:0 0 14px;color:var(--mu);line-height:1.7;white-space:pre-line}
+.dlg .acts{display:flex;gap:8px;margin-top:6px}.dlg .acts .btn{flex:1}
+.warn{background:#fdecea;border:1.5px solid #f1b8ae;color:#8f2412}.warn b{color:#a22a16}
+.soft{background:#fff7e0;border:1.5px solid #f1dfa6}
+.chip.late{background:#c4452b;color:#fff}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;transition:.25s;z-index:40;max-width:90%}
 #toast.on{transform:translateX(-50%) translateY(0)}
 .lock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;padding:24px}
@@ -66,6 +74,7 @@ h2{font-size:17px;margin:18px 2px 8px}
 <body>
 <div id="app"></div>
 <div id="sheetroot"></div>
+<div id="dlgroot"></div>
 <div id="toast" role="status"></div>
 <script>
 (function () {
@@ -161,6 +170,29 @@ function licSync(name) {
   }).catch(function () { return fail(); });
 }
 
+/* ============ نوافذ الحوار (بديل نوافذ المتصفح) ============ */
+function ask(o) {
+  return new Promise(function (res) {
+    var f = (o.fields || []).map(function (x, i) { return '<div class="fld"><label for="dl' + i + '">' + esc(x.label) + '</label><input id="dl' + i + '" value="' + esc(x.value || "") + '" ' + (x.attrs || "") + "></div>"; }).join("");
+    $("#dlgroot").innerHTML = '<div class="dlgbg" data-dlg="bg"><div class="dlg" role="alertdialog" aria-modal="true"><h4>' + esc(o.title || "") + "</h4>" + (o.text ? "<p>" + esc(o.text) + "</p>" : "") + f +
+      '<div class="acts"><button class="btn ' + (o.danger ? "bad" : "go") + '" data-dlg="ok">' + esc(o.ok || "موافق") + '</button><button class="btn line" data-dlg="no">' + esc(o.cancel || "إلغاء") + "</button></div></div></div>";
+    var first = $("#dl0"); if (first) setTimeout(function () { first.focus(); first.select(); }, 30);
+    function done(v) { document.removeEventListener("keydown", key); $("#dlgroot").innerHTML = ""; res(v); }
+    function key(e) { if (e.key === "Escape") done(null); if (e.key === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); ok(); } }
+    function ok() { done((o.fields || []).map(function (x, i) { return $("#dl" + i).value; }).concat([true])); }
+    document.addEventListener("keydown", key);
+    $("#dlgroot").onclick = function (e) { var d = e.target.closest("[data-dlg]"); if (!d) return; if (d.dataset.dlg === "ok") ok(); else if (d.dataset.dlg === "no" || (d.dataset.dlg === "bg" && e.target === d)) done(null); };
+  });
+}
+var yes = function (o) { return ask(o).then(function (r) { return !!r; }); };
+var todayUTC = function () { var d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+/* تأخير الدور الحالي: عدد الأيام بعد الموعد (سالب = قبله) وقائمة من لم يدفع */
+function lateInfo(g) {
+  var c = cur(g); if (c >= g.order.length) return null;
+  var days = Math.floor((todayUTC() - roundDate(g, c)) / DAY), un = g.members.filter(function (m) { return !g.paid[c + ":" + m.id]; });
+  return { c: c, days: days, un: un };
+}
+
 /* ============ الواجهة ============ */
 var UI = { view: "home", gid: null, tab: "now", sheet: null, lockMsg: "", lic: licStatus() };
 var licTimer = null;
@@ -183,16 +215,37 @@ function licBanner() {
   if (l.s === "LICENSED" && l.until && l.until - Date.now() < 7 * DAY) return '<div class="card"><b>ينتهي اشتراكك بعد ' + Math.max(1, Math.ceil((l.until - Date.now()) / DAY)) + ' أيام</b>' + wa + "</div>";
   return "";
 }
+function lateChip(g) {
+  var L = lateInfo(g), ar = arrears(g).length, extra = ar && !(L && L.days > 0 && L.un.length) ? '<div style="margin-top:8px"><span class="chip late">⚠ ' + ar + " دفعات متأخرة من أدوار سابقة</span></div>" : "";
+  if (!L || !L.un.length) return extra;
+  if (L.days > 0) return '<div style="margin-top:8px"><span class="chip late">⚠ ' + L.un.length + " " + (L.un.length === 1 ? "عضو متأخر" : "أعضاء متأخرون") + " · " + L.days + (L.days === 1 ? " يوم" : " أيام") + "</span></div>";
+  if (L.days === 0) return extra + '<div style="margin-top:8px"><span class="chip go">اليوم موعد الدفع · لم يدفع ' + L.un.length + "</span></div>";
+  return extra;
+}
+function lateAlert() {
+  var rows = DB.groups.map(function (g) {
+    var L = lateInfo(g), cur_ = L && L.days > 0 && L.un.length ? L : null, ar = arrears(g);
+    return cur_ || ar.length ? { g: g, L: cur_, ar: ar } : null;
+  }).filter(Boolean);
+  if (!rows.length) return "";
+  return '<div class="card warn"><b>⚠ تنبيه: مدفوعات متأخرة</b>' + rows.map(function (r) {
+    var names = {}, parts = [];
+    if (r.L) parts.push(r.L.un.map(function (m) { return esc(m.name); }).join("، ") + " (الدور الحالي، " + r.L.days + (r.L.days === 1 ? " يوم" : " أيام") + ")");
+    r.ar.forEach(function (a) { names[a.m.name] = (names[a.m.name] || 0) + 1; });
+    var an = Object.keys(names); if (an.length) parts.push(an.map(function (n) { return esc(n) + (names[n] > 1 ? " ×" + names[n] : ""); }).join("، ") + " (أدوار سابقة)");
+    return '<div style="margin-top:6px;font-size:15px"><b>' + esc(r.g.name) + ":</b> " + parts.join(" · ") + "</div>";
+  }).join("") + "</div>";
+}
 function home() {
   var cards = DB.groups.map(function (g) {
     var c = cur(g), n = g.order.length, done = c >= n, b = done ? null : mem_(g, g.order[c]);
     return '<button class="card" data-act="open" data-id="' + g.id + '" style="display:block;width:100%;text-align:right;cursor:pointer">' +
-      '<div class="row"><div class="grow"><b style="font-size:18px">' + esc(g.name) + '</b><div class="mu">' + fmt(g.amount) + " دج " + FREQ[g.freq] + " · " + n + ' أعضاء</div></div><span class="chip ' + (done ? "ok" : "go") + '">' + (done ? "اكتملت" : "الدور " + (c + 1) + "/" + n) + "</span></div>" +
+      '<div class="row"><div class="grow"><b style="font-size:18px">' + esc(g.name) + '</b><div class="mu">' + fmt(g.amount) + " دج " + FREQ[g.freq] + " · " + n + ' أعضاء</div></div><span class="chip ' + (done ? "ok" : "go") + '">' + (done ? "اكتملت" : "الدور " + (c + 1) + "/" + n) + "</span></div>" + lateChip(g) +
       (done ? "" : '<div class="mu" style="margin-top:8px">المستفيد الآن: <b style="color:var(--ink)">' + esc(b ? b.name : "") + "</b> · المبلغ " + fmt(pot(g)) + " دج</div>" +
         '<div class="bar"><i style="width:' + Math.round(paidCount(g, c) / n * 100) + '%"></i></div><div class="mu" style="margin-top:4px">دفع ' + paidCount(g, c) + " من " + n + "</div>") + "</button>";
   }).join("");
   var hint = DB.groups.length && Date.now() - (DB.lastExport || 0) > 14 * DAY ? '<div class="card mu">💾 بياناتك محفوظة في هذا الجهاز فقط. من ⚙ احفظ نسخة احتياطية من حين لآخر.</div>' : "";
-  return head("دارت", "تنظيم التونتين والجمعيات") + '<div class="wrap">' + licBanner() + hint + (cards || '<div class="empty">لا توجد دارت بعد.<br>أنشئ أول دارت وأضف الأعضاء.</div>') +
+  return head("دارت", "تنظيم التونتين والجمعيات") + '<div class="wrap">' + lateAlert() + licBanner() + hint + (cards || '<div class="empty">لا توجد دارت بعد.<br>أنشئ أول دارت وأضف الأعضاء.</div>') +
     '<button class="btn go" data-act="sheet" data-v="new" style="margin-top:6px">+ دارت جديدة</button></div>';
 }
 function groupView() {
@@ -210,15 +263,21 @@ function waBtn(g, m, r) {
 function tabNow(g) {
   var c = cur(g), n = g.order.length;
   if (c >= n) return '<div class="card hero"><div style="font-size:42px">🎉</div><div class="big">اكتملت الدارت</div><div class="mu">استلم جميع الأعضاء مبلغهم.</div></div><button class="btn go" data-act="restart">بدء دورة جديدة بنفس الأعضاء</button>';
-  var b = mem_(g, g.order[c]), pc = paidCount(g, c), all = pc === n;
+  var b = mem_(g, g.order[c]), pc = paidCount(g, c), all = pc === n, L = lateInfo(g);
+  var warn = "";
+  if (L && L.un.length) {
+    var nm = L.un.map(function (m) { return esc(m.name); }).join("، ");
+    warn = L.days > 0 ? '<div class="card warn"><b>⚠ ' + (L.un.length === 1 ? "عضو لم يدفع" : L.un.length + " أعضاء لم يدفعوا") + " ومرّ على الموعد " + L.days + (L.days === 1 ? " يوم" : " أيام") + "</b><div style=\"margin-top:4px\">" + nm + "</div></div>"
+      : L.days === 0 ? '<div class="card soft"><b>اليوم موعد الدفع</b><div class="mu" style="margin-top:4px">لم يدفع بعد: ' + nm + "</div></div>" : "";
+  }
   var rows = g.members.map(function (m) {
     var on = !!g.paid[c + ":" + m.id];
-    return '<div class="pay"><button class="tg ' + (on ? "on" : "") + '" data-act="pay" data-r="' + c + '" data-m="' + m.id + '" aria-label="' + (on ? "تراجع" : "تسجيل الدفع") + '">' + (on ? "✓" : "") + '</button><div class="grow"><b>' + esc(m.name) + "</b>" + (m.id === b.id ? ' <span class="chip go">المستفيد</span>' : "") + '<div class="mu">' + (on ? "دفع" : "لم يدفع بعد") + "</div></div>" + (on ? "" : waBtn(g, m, c)) + "</div>";
+    return '<div class="pay"><button class="tg ' + (on ? "on" : "") + '" data-act="pay" data-r="' + c + '" data-m="' + m.id + '" aria-label="' + (on ? "تراجع" : "تسجيل الدفع") + '">' + (on ? "✓" : "") + '</button><div class="grow"><b>' + esc(m.name) + "</b>" + (m.id === b.id ? ' <span class="chip go">المستفيد</span>' : "") + '<div class="mu" style="' + (!on && L && L.days > 0 ? "color:var(--bad);font-weight:700" : "") + '">' + (on ? "دفع" : L && L.days > 0 ? "متأخر " + L.days + (L.days === 1 ? " يوم" : " أيام") : "لم يدفع بعد") + "</div></div>" + (on ? "" : waBtn(g, m, c)) + "</div>";
   }).join("");
   var ar = arrears(g), arh = ar.length ? "<h2>متأخرات من أدوار سابقة (" + ar.length + ")</h2><div class=\"mu\" style=\"margin:-4px 2px 8px\">ما يُسدَّد من المتأخرات يُسلَّم خارج التطبيق للمستفيد في ذلك الدور.</div><div class=\"card\">" + ar.map(function (a) {
     return '<div class="pay"><button class="tg" data-act="pay" data-r="' + a.r + '" data-m="' + a.m.id + '" aria-label="تسجيل الدفع"></button><div class="grow"><b>' + esc(a.m.name) + '</b><div class="mu">الدور ' + (a.r + 1) + "</div></div>" + waBtn(g, a.m, a.r) + "</div>";
   }).join("") + "</div>" : "";
-  return '<div class="card hero"><div class="mu">الدور ' + (c + 1) + " من " + n + " · " + dfmt(roundDate(g, c)) + '</div><div class="mu" style="margin-top:6px">المستفيد</div><div class="big">' + esc(b.name) + '</div><div class="mu" style="margin-top:2px">المبلغ الكامل ' + fmt(pot(g)) + ' دج</div><div style="font-weight:800;color:var(--ok)">المحصَّل الآن ' + fmt(pc * g.amount) + " دج</div>" +
+  return warn + '<div class="card hero"><div class="mu">الدور ' + (c + 1) + " من " + n + " · " + dfmt(roundDate(g, c)) + '</div><div class="mu" style="margin-top:6px">المستفيد</div><div class="big">' + esc(b.name) + '</div><div class="mu" style="margin-top:2px">المبلغ الكامل ' + fmt(pot(g)) + ' دج</div><div style="font-weight:800;color:var(--ok)">المحصَّل الآن ' + fmt(pc * g.amount) + " دج</div>" +
     '<div class="bar"><i style="width:' + Math.round(pc / n * 100) + '%"></i></div><div class="mu" style="margin-top:4px">دفع ' + pc + " من " + n + "</div></div>" +
     '<div class="card">' + rows + "</div>" +
     '<button class="btn go" data-act="deliver">' + (all ? "تسليم " : "تسليم ما جُمع ") + fmt(pc * g.amount) + " دج إلى " + esc(b.name) + "</button>" +
@@ -316,21 +375,22 @@ var A = {
   },
   saveedit: function () { var g = G(UI.gid), n = $("#gn").value.trim(), a = +$("#ga").value; if (!n || !(a > 0)) return toast("تحقق من البيانات"); g.name = n; g.amount = a; save(); UI.sheet = null; render(); toast("تم الحفظ ✓"); },
   pay: function (d) { var g = G(UI.gid), k = d.r + ":" + d.m; if (g.paid[k]) delete g.paid[k]; else g.paid[k] = Date.now(); save(); render(); },
-  deliver: function () {
+  deliver: async function () {
     var g = G(UI.gid), c = cur(g), b = mem_(g, g.order[c]), pc = paidCount(g, c), n = g.order.length;
     var amt = pc * g.amount;
     if (pc === 0) return toast("لم يُسجَّل أي دفع في هذا الدور");
-    if (!confirm((pc < n ? "لم يدفع " + (n - pc) + " من الأعضاء، والمحصَّل " + fmt(amt) + " من " + fmt(pot(g)) + " دج.\n" : "") + "تسليم " + fmt(amt) + " دج إلى " + b.name + "؟")) return;
+    var late = g.members.filter(function (m) { return !g.paid[c + ":" + m.id]; }).map(function (m) { return m.name; });
+    if (!await yes({ title: "تسليم " + fmt(amt) + " دج إلى " + b.name + "؟", text: pc < n ? "تنبيه: لم يدفع " + late.length + " من الأعضاء (" + late.join("، ") + ").\nالمحصَّل " + fmt(amt) + " من " + fmt(pot(g)) + " دج." : "اكتملت مدفوعات هذا الدور.", ok: "نعم، سلّم", danger: pc < n })) return;
     g.received[c] = Date.now(); (g.potAt = g.potAt || {})[c] = amt; save(); render(); toast("تم تسليم " + fmt(amt) + " دج ✓");
   },
-  undo: function () { var g = G(UI.gid), c = cur(g); if (c > 0 && confirm("التراجع عن تسليم الدور " + c + "؟")) { delete g.received[c - 1]; save(); render(); } },
+  undo: async function () { var g = G(UI.gid), c = cur(g); if (c > 0 && await yes({ title: "التراجع عن تسليم الدور " + c + "؟", text: "يعود هذا الدور إلى «الدور الحالي».", ok: "تراجع", danger: true })) { delete g.received[c - 1]; save(); render(); } },
   mv: function (d) {
     var g = G(UI.gid), i = +d.i, j = i + +d.d; if (j < cur(g) || j >= g.order.length || g.received[j]) return;
     var t = g.order[i]; g.order[i] = g.order[j]; g.order[j] = t; save(); render();
   },
-  shuffle: function () {
+  shuffle: async function () {
     var g = G(UI.gid), c = cur(g); if (g.order.length - c < 2) return toast("لا أدوار كافية للترتيب");
-    if (!confirm("إعادة ترتيب الأدوار المتبقية عشوائيًا؟")) return;
+    if (!await yes({ title: "ترتيب عشوائي؟", text: "ستُعاد قرعة الأدوار المتبقية فقط، ولا يتأثر من استلم.", ok: "نعم، رتّب" })) return;
     var rest = shuffle(g.order.slice(c)); g.order = g.order.slice(0, c).concat(rest); save(); render(); toast("تمت القرعة ✓");
   },
   pick: function () {
@@ -349,18 +409,19 @@ var A = {
     var g = G(UI.gid), n = $("#nm").value.trim(), p = $("#np").value.replace(/\s/g, ""); if (!n) return toast("اكتب الاسم"); if (g.members.length >= 60) return toast("الحد الأقصى 60 عضوًا");
     var m = { id: uid(), name: n.slice(0, 40), phone: p }; g.members.push(m); g.order.push(m.id); save(); render(); toast("تمت الإضافة ✓");
   },
-  editm: function (d) {
-    var g = G(UI.gid), m = mem_(g, d.m), n = prompt("اسم العضو", m.name); if (n === null) return; var p = prompt("رقم الهاتف (اختياري)", m.phone || ""); if (p === null) return;
-    m.name = n.trim().slice(0, 40) || m.name; m.phone = p.replace(/\s/g, ""); save(); render();
+  editm: async function (d) {
+    var g = G(UI.gid), m = mem_(g, d.m);
+    var r = await ask({ title: "تعديل العضو", fields: [{ label: "الاسم", value: m.name, attrs: 'maxlength="40"' }, { label: "رقم الهاتف (اختياري)", value: m.phone || "", attrs: 'type="tel" dir="ltr" style="text-align:right"' }], ok: "حفظ" });
+    if (!r) return; m.name = r[0].trim().slice(0, 40) || m.name; m.phone = r[1].replace(/\s/g, ""); save(); render();
   },
-  delm: function (d) {
-    var g = G(UI.gid), m = mem_(g, d.m); if (!confirm("حذف " + m.name + " من الدارت؟")) return;
+  delm: async function (d) {
+    var g = G(UI.gid), m = mem_(g, d.m); if (!await yes({ title: "حذف " + m.name + "؟", text: "سيُحذف من الدارت وتُعاد الأدوار.", ok: "حذف", danger: true })) return;
     g.members = g.members.filter(function (x) { return x.id !== m.id; }); g.order = g.order.filter(function (x) { return x !== m.id; });
     Object.keys(g.paid).forEach(function (k) { if (k.split(":")[1] === m.id) delete g.paid[k]; }); save(); render();
   },
-  delg: function () { var g = G(UI.gid); if (confirm("حذف دارت «" + g.name + "» نهائيًا مع كل سجلاتها؟")) { DB.groups = DB.groups.filter(function (x) { return x !== g; }); save(); UI.view = "home"; render(); toast("تم الحذف"); } },
-  restart: function () {
-    var g = G(UI.gid); if (!confirm("بدء دورة جديدة؟ ستُصفَّر المدفوعات ويُعاد ترتيب الأدوار بالقرعة.")) return;
+  delg: async function () { var g = G(UI.gid); if (await yes({ title: "حذف «" + g.name + "»؟", text: "سيُحذف نهائيًا مع كل سجلاته ولا يمكن التراجع. احفظ نسخة احتياطية إن لزم.", ok: "حذف نهائيًا", danger: true })) { DB.groups = DB.groups.filter(function (x) { return x !== g; }); save(); UI.view = "home"; render(); toast("تم الحذف"); } },
+  restart: async function () {
+    var g = G(UI.gid); if (!await yes({ title: "بدء دورة جديدة؟", text: "ستُصفَّر المدفوعات ويُعاد ترتيب الأدوار بالقرعة، ويبقى الأعضاء.", ok: "ابدأ" })) return;
     var ids = shuffle(g.members.map(function (m) { return m.id; })); g.order = ids; g.paid = {}; g.received = {}; g.start = todayISO(); save(); render(); toast("بدأت دورة جديدة ✓");
   },
   export: function () {
@@ -384,11 +445,11 @@ document.addEventListener("click", function (e) {
 document.addEventListener("change", function (e) {
   if (e.target.id !== "imp" || !e.target.files[0]) return;
   var rd = new FileReader();
-  rd.onload = function () {
+  rd.onload = async function () {
     try {
       var j = JSON.parse(rd.result), d = j && j.app === "qorea" ? j.data : null;
       if (!d || !Array.isArray(d.groups)) throw 0;
-      if (!confirm("سيُستبدل ما في هذا الجهاز بمحتوى النسخة (" + d.groups.length + " دارت). متابعة؟")) return;
+      if (!await yes({ title: "استرجاع النسخة؟", text: "سيُستبدل ما في هذا الجهاز بمحتوى النسخة (" + d.groups.length + " دارت).", ok: "استرجع", danger: true })) return;
       DB = d; DB.lastExport = Date.now(); save(); UI.sheet = null; UI.view = "home"; render(); toast("تم الاسترجاع ✓");
     } catch (x) { toast("ملف غير صالح"); }
   };
