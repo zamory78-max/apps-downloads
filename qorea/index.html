@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f2a5c">
-<meta name="description" content="قرعة: تطبيق لتنظيم القرعة والتونتين (الجمعية الادخارية) ومتابعة المدفوعات والأدوار">
+<meta name="description" content="دارت: تطبيق لتنظيم الدارت والتونتين (الجمعية الادخارية) ومتابعة المدفوعات والأدوار">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>قرعة · تنظيم التونتين</title>
+<title>دارت · تنظيم التونتين</title>
 <style>
 :root{--ink:#1c2140;--mu:#6b7090;--bg:#faf6ec;--card:#fff;--bd:#e8e2d2;--nv:#1f2a5c;--nv2:#2d3b82;--go:#e0a526;--go2:#f6c855;--ok:#1f8a5b;--bad:#c4452b;--r:18px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -71,7 +71,7 @@ h2{font-size:17px;margin:18px 2px 8px}
 (function () {
 "use strict";
 /* ============ الإعدادات ============ */
-var LIC = { APP: "qorea", NAME: "قرعة", SERVER: "https://zemoura-lic.zamory78.workers.dev", TRIAL: 5, WHATSAPP: "213655850060",
+var LIC = { APP: "qorea", NAME: "دارت", SERVER: "https://zemoura-lic.zamory78.workers.dev", TRIAL: 5, WHATSAPP: "213655850060",
   PUB: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+sSif8CyRsQpaHBbopr/9x0RapD8fN8DUDPDuwPt5a5nLFQw9i11urIQWVWGriRvDnVH+K7FXXw8BP64MyjVFg==" };
 var DAY = 864e5, GRACE = 7 * DAY, SKEW = 3 * DAY, KEY = "qorea-v1";
 
@@ -95,7 +95,7 @@ function phoneWa(p) { var d = String(p || "").replace(/\D/g, ""); if (!d) return
 function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 var FREQ = { month: "شهريًا", week: "أسبوعيًا", two: "كل أسبوعين" };
 
-/* ============ منطق القرعة ============ */
+/* ============ منطق الدارت ============ */
 function G(id) { return DB.groups.filter(function (g) { return g.id === id; })[0]; }
 function mem_(g, id) { return g.members.filter(function (m) { return m.id === id; })[0]; }
 function cur(g) { var i = 0; while (i < g.order.length && g.received[i]) i++; return i; }
@@ -192,8 +192,8 @@ function home() {
         '<div class="bar"><i style="width:' + Math.round(paidCount(g, c) / n * 100) + '%"></i></div><div class="mu" style="margin-top:4px">دفع ' + paidCount(g, c) + " من " + n + "</div>") + "</button>";
   }).join("");
   var hint = DB.groups.length && Date.now() - (DB.lastExport || 0) > 14 * DAY ? '<div class="card mu">💾 بياناتك محفوظة في هذا الجهاز فقط. من ⚙ احفظ نسخة احتياطية من حين لآخر.</div>' : "";
-  return head("قرعة", "تنظيم التونتين والجمعيات") + '<div class="wrap">' + licBanner() + hint + (cards || '<div class="empty">لا توجد قرعة بعد.<br>أنشئ أول قرعة وأضف الأعضاء.</div>') +
-    '<button class="btn go" data-act="sheet" data-v="new" style="margin-top:6px">+ قرعة جديدة</button></div>';
+  return head("دارت", "تنظيم التونتين والجمعيات") + '<div class="wrap">' + licBanner() + hint + (cards || '<div class="empty">لا توجد دارت بعد.<br>أنشئ أول دارت وأضف الأعضاء.</div>') +
+    '<button class="btn go" data-act="sheet" data-v="new" style="margin-top:6px">+ دارت جديدة</button></div>';
 }
 function groupView() {
   var g = G(UI.gid); if (!g) { UI.view = "home"; return home(); }
@@ -204,12 +204,12 @@ function groupView() {
 }
 function waBtn(g, m, r) {
   var p = phoneWa(m.phone); if (!p) return "";
-  var b = mem_(g, g.order[r]), t = "السلام عليكم " + m.name + "، تذكير بدفع مساهمة قرعة «" + g.name + "» للدور " + (r + 1) + (b ? " (المستفيد: " + b.name + ")" : "") + " بمبلغ " + fmt(g.amount) + " دج. شكرًا.";
+  var b = mem_(g, g.order[r]), t = "السلام عليكم " + m.name + "، تذكير بدفع مساهمة دارت «" + g.name + "» للدور " + (r + 1) + (b ? " (المستفيد: " + b.name + ")" : "") + " بمبلغ " + fmt(g.amount) + " دج. شكرًا.";
   return '<a class="mini" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + p + "?text=" + encodeURIComponent(t) + '" aria-label="تذكير واتساب">💬</a>';
 }
 function tabNow(g) {
   var c = cur(g), n = g.order.length;
-  if (c >= n) return '<div class="card hero"><div style="font-size:42px">🎉</div><div class="big">اكتملت القرعة</div><div class="mu">استلم جميع الأعضاء مبلغهم.</div></div><button class="btn go" data-act="restart">بدء دورة جديدة بنفس الأعضاء</button>';
+  if (c >= n) return '<div class="card hero"><div style="font-size:42px">🎉</div><div class="big">اكتملت الدارت</div><div class="mu">استلم جميع الأعضاء مبلغهم.</div></div><button class="btn go" data-act="restart">بدء دورة جديدة بنفس الأعضاء</button>';
   var b = mem_(g, g.order[c]), pc = paidCount(g, c), all = pc === n;
   var rows = g.members.map(function (m) {
     var on = !!g.paid[c + ":" + m.id];
@@ -244,8 +244,8 @@ function tabMembers(g) {
 }
 function summaryText(g) {
   var c = cur(g), n = g.order.length, b = c < n ? mem_(g, g.order[c]) : null, un = c < n ? g.members.filter(function (m) { return !g.paid[c + ":" + m.id]; }) : [];
-  return "📋 قرعة «" + g.name + "»\nالمبلغ: " + fmt(g.amount) + " دج " + FREQ[g.freq] + " · المجموع " + fmt(pot(g)) + " دج\n" +
-    (c >= n ? "✅ اكتملت القرعة" : "الدور " + (c + 1) + " من " + n + " — المستفيد: " + b.name + "\nدفع " + (n - un.length) + " من " + n + (un.length ? "\nلم يدفع: " + un.map(function (m) { return m.name; }).join("، ") : "\n✅ اكتملت المدفوعات")) +
+  return "📋 دارت «" + g.name + "»\nالمبلغ: " + fmt(g.amount) + " دج " + FREQ[g.freq] + " · المجموع " + fmt(pot(g)) + " دج\n" +
+    (c >= n ? "✅ اكتملت الدارت" : "الدور " + (c + 1) + " من " + n + " — المستفيد: " + b.name + "\nدفع " + (n - un.length) + " من " + n + (un.length ? "\nلم يدفع: " + un.map(function (m) { return m.name; }).join("، ") : "\n✅ اكتملت المدفوعات")) +
     "\n\nالترتيب:\n" + g.order.map(function (id, i) { var m = mem_(g, id); return (i + 1) + ". " + (m ? m.name : "") + (g.received[i] ? " ✅" : ""); }).join("\n");
 }
 function tabSum(g) {
@@ -253,19 +253,19 @@ function tabSum(g) {
   var delivered = 0; for (var i = 0; i < n; i++) if (g.received[i]) delivered += (g.potAt && g.potAt[i]) || pot(g);
   return '<div class="card"><div class="row"><div class="grow mu">المبلغ لكل دور</div><b>' + fmt(pot(g)) + ' دج</b></div><div class="row" style="margin-top:6px"><div class="grow mu">إجمالي ما جُمع</div><b>' + fmt(paidTotal) + ' دج</b></div><div class="row" style="margin-top:6px"><div class="grow mu">ما سُلِّم للمستفيدين</div><b>' + fmt(delivered) + ' دج</b></div><div class="row" style="margin-top:6px"><div class="grow mu">الأدوار المتبقية</div><b>' + (n - Math.min(c, n)) + "</b></div></div>" +
     '<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(summaryText(g)) + '">مشاركة الحالة عبر واتساب</a>' +
-    '<button class="btn line" data-act="sheet" data-v="edit" style="margin-top:8px">تعديل اسم القرعة والمبلغ</button>' +
-    '<button class="btn bad" data-act="delg" style="margin-top:8px">حذف هذه القرعة</button>';
+    '<button class="btn line" data-act="sheet" data-v="edit" style="margin-top:8px">تعديل اسم الدارت والمبلغ</button>' +
+    '<button class="btn bad" data-act="delg" style="margin-top:8px">حذف هذه الدارت</button>';
 }
 
 /* ---- النوافذ ---- */
 function fld(id, label, val, extra) { return '<div class="fld"><label for="' + id + '">' + label + '</label><input id="' + id + '" value="' + esc(val == null ? "" : val) + '" ' + (extra || "") + "></div>"; }
 function sheetHTML() {
   var s = UI.sheet; if (!s) return ""; var b = "";
-  if (s.type === "new") b = "<h3>قرعة جديدة</h3>" + fld("gn", "اسم القرعة", "", 'placeholder="مثال: قرعة العائلة" maxlength="40"') + fld("ga", "مساهمة كل عضو (دج)", "", 'type="number" inputmode="numeric" min="1" placeholder="مثال: 10000"') +
+  if (s.type === "new") b = "<h3>دارت جديدة</h3>" + fld("gn", "اسم الدارت", "", 'placeholder="مثال: دارت العائلة" maxlength="40"') + fld("ga", "مساهمة كل عضو (دج)", "", 'type="number" inputmode="numeric" min="1" placeholder="مثال: 10000"') +
     '<div class="fld"><label for="gf">دورية الدفع</label><select id="gf"><option value="month">شهريًا</option><option value="week">أسبوعيًا</option><option value="two">كل أسبوعين</option></select></div>' + fld("gs", "تاريخ أول دور", todayISO(), 'type="date"') +
     '<div class="fld"><label for="gm">الأعضاء (كل عضو في سطر، ويمكن كتابة رقم هاتفه بعد اسمه)</label><textarea id="gm" rows="6" placeholder="أحمد 0555123456&#10;فاطمة&#10;كريم 0661000000"></textarea></div>' +
-    '<div class="fld"><label for="go">ترتيب الأدوار</label><select id="go"><option value="rand">بالقرعة (عشوائي)</option><option value="same">حسب ترتيب الكتابة</option></select></div>' + (s.err ? '<div class="mu" style="color:var(--bad);font-weight:700;margin-bottom:8px">' + esc(s.err) + "</div>" : "") + '<button class="btn go" data-act="create">إنشاء القرعة</button>';
-  if (s.type === "edit") { var g = G(UI.gid); b = "<h3>تعديل القرعة</h3>" + fld("gn", "اسم القرعة", g.name, 'maxlength="40"') + fld("ga", "مساهمة كل عضو (دج)", g.amount, 'type="number" inputmode="numeric" min="1"') + '<button class="btn go" data-act="saveedit">حفظ</button>'; }
+    '<div class="fld"><label for="go">ترتيب الأدوار</label><select id="go"><option value="rand">بالقرعة (عشوائي)</option><option value="same">حسب ترتيب الكتابة</option></select></div>' + (s.err ? '<div class="mu" style="color:var(--bad);font-weight:700;margin-bottom:8px">' + esc(s.err) + "</div>" : "") + '<button class="btn go" data-act="create">إنشاء الدارت</button>';
+  if (s.type === "edit") { var g = G(UI.gid); b = "<h3>تعديل الدارت</h3>" + fld("gn", "اسم الدارت", g.name, 'maxlength="40"') + fld("ga", "مساهمة كل عضو (دج)", g.amount, 'type="number" inputmode="numeric" min="1"') + '<button class="btn go" data-act="saveedit">حفظ</button>'; }
   if (s.type === "draw") b = "<h3>🎲 سحب القرعة</h3><div class=\"drawname\" id=\"dn\">" + esc(s.result || "…") + '</div>' + (s.result ? '<button class="btn go" data-act="close">تم</button>' : '<div class="mu" style="text-align:center">جارٍ السحب…</div>');
   if (s.type === "menu") b = menuHTML();
   if (s.type === "lic") b = licSheet();
@@ -279,13 +279,13 @@ function menuHTML() {
     '<div class="mu" style="margin-top:12px;line-height:1.7">بياناتك محفوظة في هذا الجهاز فقط. احفظ نسخة احتياطية قبل تغيير الهاتف أو مسح بيانات المتصفح.</div>';
 }
 function licSheet() {
-  var wa = "https://wa.me/" + LIC.WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد تفعيل تطبيق قرعة. رمز التفعيل: " + PRETTY);
+  var wa = "https://wa.me/" + LIC.WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد تفعيل تطبيق دارت. رمز التفعيل: " + PRETTY);
   return "<h3>طلب تفعيل الاشتراك</h3><div class=\"code\" style=\"text-align:center\">" + PRETTY + '</div><div class="mu" style="line-height:1.7;margin:8px 0">يصل الطلب إلى البائع فيفعّل اشتراكك لمدة يتفق معك عليها.</div>' +
     fld("lname", "اسمك", UI.sheet.name || "", 'maxlength="60" autocomplete="off"') + (UI.sheet.msg ? '<div class="mu" style="font-weight:700;margin-bottom:8px">' + esc(UI.sheet.msg) + "</div>" : "") +
     '<button class="btn" data-act="licreq" ' + (UI.sheet.sending ? "disabled" : "") + ">" + (UI.sheet.sending ? "جارٍ الإرسال…" : "إرسال طلب التفعيل") + '</button><a class="btn line" style="margin-top:8px" target="_blank" rel="noopener" href="' + wa + '">مراسلة البائع عبر واتساب</a>';
 }
 function lockScreen() {
-  var l = UI.lic, wa = "https://wa.me/" + LIC.WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد تفعيل تطبيق قرعة. رمز التفعيل: " + PRETTY);
+  var l = UI.lic, wa = "https://wa.me/" + LIC.WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد تفعيل تطبيق دارت. رمز التفعيل: " + PRETTY);
   return '<div class="lock"><div style="font-size:48px">🎲</div><h1 style="margin:0">' + (l.why === "revoked" ? "تم إيقاف اشتراكك" : l.why === "ended" ? "انتهى اشتراكك" : "انتهت الفترة التجريبية") + '</h1><div class="mu">رمز تفعيل جهازك</div><div class="code">' + PRETTY + "</div>" +
     '<div class="mu" style="line-height:1.7">اضغط «طلب التفعيل» وسيُفعَّل اشتراكك بعد موافقة البائع. أبقِ هذه الصفحة مفتوحة.</div><div class="fld"><input id="lname" value="' + esc(UI.lockName || "") + '" placeholder="اسمك" maxlength="60" style="text-align:center"></div>' +
     '<button class="btn" data-act="licreq">طلب التفعيل</button>' + (UI.lockMsg ? '<div class="mu" style="font-weight:700">' + esc(UI.lockMsg) + "</div>" : "") +
@@ -308,11 +308,11 @@ var A = {
   bg: function (d, e) { if (e.target.classList.contains("sheetbg") && !(UI.sheet && UI.sheet.type === "draw" && !UI.sheet.result)) A.close(); },
   create: function () {
     var name = $("#gn").value.trim(), amount = +$("#ga").value, ms = parseMembers($("#gm").value);
-    var err = !name ? "اكتب اسم القرعة" : !(amount > 0) ? "اكتب مبلغ المساهمة" : ms.length < 2 ? "أضف عضوين على الأقل" : ms.length > 60 ? "الحد الأقصى 60 عضوًا" : "";
+    var err = !name ? "اكتب اسم الدارت" : !(amount > 0) ? "اكتب مبلغ المساهمة" : ms.length < 2 ? "أضف عضوين على الأقل" : ms.length > 60 ? "الحد الأقصى 60 عضوًا" : "";
     if (err) { UI.sheet.err = err; var keep = { n: name, a: $("#ga").value, f: $("#gf").value, s: $("#gs").value, m: $("#gm").value, o: $("#go").value }; render(); $("#gn").value = keep.n; $("#ga").value = keep.a; $("#gf").value = keep.f; $("#gs").value = keep.s; $("#gm").value = keep.m; $("#go").value = keep.o; return; }
     var ids = ms.map(function (m) { return m.id; }); if ($("#go").value === "rand") shuffle(ids);
     var g = { id: uid(), name: name, amount: amount, freq: $("#gf").value, start: $("#gs").value || todayISO(), members: ms, order: ids, paid: {}, received: {}, created: Date.now() };
-    DB.groups.unshift(g); save(); UI.sheet = null; UI.view = "group"; UI.gid = g.id; UI.tab = "now"; render(); toast("تم إنشاء القرعة ✓");
+    DB.groups.unshift(g); save(); UI.sheet = null; UI.view = "group"; UI.gid = g.id; UI.tab = "now"; render(); toast("تم إنشاء الدارت ✓");
   },
   saveedit: function () { var g = G(UI.gid), n = $("#gn").value.trim(), a = +$("#ga").value; if (!n || !(a > 0)) return toast("تحقق من البيانات"); g.name = n; g.amount = a; save(); UI.sheet = null; render(); toast("تم الحفظ ✓"); },
   pay: function (d) { var g = G(UI.gid), k = d.r + ":" + d.m; if (g.paid[k]) delete g.paid[k]; else g.paid[k] = Date.now(); save(); render(); },
@@ -354,11 +354,11 @@ var A = {
     m.name = n.trim().slice(0, 40) || m.name; m.phone = p.replace(/\s/g, ""); save(); render();
   },
   delm: function (d) {
-    var g = G(UI.gid), m = mem_(g, d.m); if (!confirm("حذف " + m.name + " من القرعة؟")) return;
+    var g = G(UI.gid), m = mem_(g, d.m); if (!confirm("حذف " + m.name + " من الدارت؟")) return;
     g.members = g.members.filter(function (x) { return x.id !== m.id; }); g.order = g.order.filter(function (x) { return x !== m.id; });
     Object.keys(g.paid).forEach(function (k) { if (k.split(":")[1] === m.id) delete g.paid[k]; }); save(); render();
   },
-  delg: function () { var g = G(UI.gid); if (confirm("حذف قرعة «" + g.name + "» نهائيًا مع كل سجلاتها؟")) { DB.groups = DB.groups.filter(function (x) { return x !== g; }); save(); UI.view = "home"; render(); toast("تم الحذف"); } },
+  delg: function () { var g = G(UI.gid); if (confirm("حذف دارت «" + g.name + "» نهائيًا مع كل سجلاتها؟")) { DB.groups = DB.groups.filter(function (x) { return x !== g; }); save(); UI.view = "home"; render(); toast("تم الحذف"); } },
   restart: function () {
     var g = G(UI.gid); if (!confirm("بدء دورة جديدة؟ ستُصفَّر المدفوعات ويُعاد ترتيب الأدوار بالقرعة.")) return;
     var ids = shuffle(g.members.map(function (m) { return m.id; })); g.order = ids; g.paid = {}; g.received = {}; g.start = todayISO(); save(); render(); toast("بدأت دورة جديدة ✓");
@@ -369,7 +369,7 @@ var A = {
     a.href = URL.createObjectURL(blob); a.download = "qorea-" + todayISO() + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("تم حفظ النسخة ✓");
   },
   licreq: function () {
-    var inp = $("#lname"), name = ((inp && inp.value) || "").trim() || "قرعة";
+    var inp = $("#lname"), name = ((inp && inp.value) || "").trim() || "دارت";
     function show(m, sending) { if (UI.sheet && UI.sheet.type === "lic") { UI.sheet.msg = m; UI.sheet.sending = sending; UI.sheet.name = name; } else { UI.lockMsg = m; UI.lockName = name; } var f = document.activeElement; if (f) f.blur(); render(); }
     show("جارٍ إرسال الطلب…", true);
     sync(name).then(function (r) {
@@ -388,7 +388,7 @@ document.addEventListener("change", function (e) {
     try {
       var j = JSON.parse(rd.result), d = j && j.app === "qorea" ? j.data : null;
       if (!d || !Array.isArray(d.groups)) throw 0;
-      if (!confirm("سيُستبدل ما في هذا الجهاز بمحتوى النسخة (" + d.groups.length + " قرعة). متابعة؟")) return;
+      if (!confirm("سيُستبدل ما في هذا الجهاز بمحتوى النسخة (" + d.groups.length + " دارت). متابعة؟")) return;
       DB = d; DB.lastExport = Date.now(); save(); UI.sheet = null; UI.view = "home"; render(); toast("تم الاسترجاع ✓");
     } catch (x) { toast("ملف غير صالح"); }
   };
