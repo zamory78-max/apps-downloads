@@ -97,6 +97,20 @@ table.g th.c{color:var(--nv)}
 .linkbtn{background:none;border:0;color:var(--mu);text-decoration:underline;cursor:pointer;padding:8px}
 #printarea{display:none}
 @media print{body>*:not(#printarea){display:none!important}#printarea{display:block;padding:18px;font-family:"Segoe UI",Tahoma,sans-serif;color:#000}#printarea table{border-collapse:collapse;width:100%}#printarea th,#printarea td{border:1px solid #999;padding:5px 7px;text-align:center;font-size:12px}#printarea td.n{text-align:right}}
+header.top{background:linear-gradient(135deg,#7a2742,#a63d5f);background-image:linear-gradient(135deg,#7a2742,#a63d5f);position:relative;color:#fff;border-radius:0 0 26px 26px;padding-bottom:20px;margin-bottom:6px}
+header.top:before{content:"";position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14L4 24l14-6z' fill='none' stroke='%23f3d27a' stroke-opacity='.25' stroke-width='1.5'/%3E%3C/svg%3E");opacity:1;pointer-events:none}
+header.top small{color:#f3d27a}header.top h1{color:#fff}header.top>*{position:relative}
+header.top .ibtn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.hero2{text-align:center;background:linear-gradient(160deg,#fff,#fbeff0);border:1px solid #efd9dd;border-radius:22px;padding:20px 16px 22px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero2:before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 4l6 14 14 6-14 6-6 14-6-14L4 24l14-6z' fill='none' stroke='%23c9962b' stroke-opacity='.16' stroke-width='1.5'/%3E%3C/svg%3E");opacity:.9;pointer-events:none}.hero2>*{position:relative}
+.orn{color:#c9962b;letter-spacing:8px;font-size:14px;margin-bottom:6px}.mu2{color:var(--mu);font-size:14px}.h2n{font-size:22px;font-weight:800;color:#7a2742;margin:2px 0 6px}
+.cdn b{font-size:54px;color:#c9962b;line-height:1;display:block}.cdn span{color:#7a2742;font-weight:700}
+.evc{border-right:5px solid #c9962b}.evc.t-wedding{border-right-color:#a63d5f}.evc.t-engage{border-right-color:#c9962b}.evc.t-circ{border-right-color:#2f8f66}.evc.t-birth{border-right-color:#4a7bb5}
+.seg{scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.tl{position:relative;padding-right:20px}.tl:before{content:"";position:absolute;right:6px;top:8px;bottom:8px;width:2px;background:#e8cfd5}
+.tli{position:relative}.tli .dot{position:absolute;right:-20px;top:22px;width:14px;height:14px;border-radius:50%;background:#c9962b;border:3px solid #fbf6f4;box-shadow:0 0 0 2px #e8cfd5}
+h2{color:#7a2742}.hero{text-align:center}
+.kpi b small{font-size:12px;font-weight:600}
 </style>
 </head>
 <body>
@@ -115,7 +129,7 @@ var mem = {};
 function lg(k) { try { var v = localStorage.getItem(k); return v === null ? (mem[k] || null) : v; } catch (e) { return mem[k] || null; } }
 function ls(k, v) { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) { warnStorage = true; } }
 var warnStorage = false;
-var DB = (function () { try { var d = JSON.parse(lg(KEY)); if (d && Array.isArray(d.events)) { d.book = d.book || []; return d; } } catch (e) {} return { events: [], book: [], lastExport: 0 }; })();
+var DB = (function () { try { var d = JSON.parse(lg(KEY)); if (d && Array.isArray(d.events)) { d.book = d.book || []; d.events.forEach(function (e) { e.days = e.days || []; e.items = e.items || []; e.feast = e.feast || null; e.guests.forEach(function (g) { if (g.m === undefined) { g.m = g.count || 1; g.f = 0; } }); }); return d; } } catch (e) {} return { events: [], book: [], lastExport: 0 }; })();
 function save() { ls(KEY, JSON.stringify(DB)); }
 
 var $ = function (s) { return document.querySelector(s); };
@@ -134,16 +148,19 @@ var ini = function (n) { return esc(String(n || "؟").trim().charAt(0) || "؟");
 
 /* ============ منطق الأفراح ============ */
 var TYPES = { wedding: "عرس", engage: "خطوبة", circ: "ختان", birth: "عقيقة / مولود", grad: "نجاح / تخرج", other: "مناسبة" };
+var cnt = function (g) { return (g.m || 0) + (g.f || 0); };
 var ST = { new: ["لم تُوجَّه الدعوة", ""], inv: ["دُعي", "part"], yes: ["سيحضر", "ok"], no: ["اعتذر", "late"] };
 function E(id) { return DB.events.filter(function (e) { return e.id === id; })[0]; }
 function sum(list, f) { return list.reduce(function (s, x) { return s + f(x); }, 0); }
 function daysTo(e) { return Math.floor((ts12(e.date) - todayUTC() - 12 * 3600000) / DAY + 0.5); }
 function evStats(e) {
-  var g = e.guests, inv = sum(g.filter(function (x) { return x.st !== "no"; }), function (x) { return x.count; });
+  var g = e.guests, ok = g.filter(function (x) { return x.st !== "no"; }), yes = g.filter(function (x) { return x.st === "yes"; });
   var est = sum(e.costs, function (c) { return c.est; }), paid = sum(e.costs, function (c) { return sum(c.pay, function (p) { return p.a; }); });
-  var gifts = sum(DB.book.filter(function (b) { return b.ev === e.id && b.dir === "in"; }), function (b) { return b.a; });
-  return { guests: g.length, inv: inv, yes: sum(g.filter(function (x) { return x.st === "yes"; }), function (x) { return x.count; }), no: g.filter(function (x) { return x.st === "no"; }).length, wait: g.filter(function (x) { return x.st === "new" || x.st === "inv"; }).length,
-    est: est, paid: paid, rest: Math.max(0, est - paid), over: e.budget > 0 && est > e.budget, tasks: e.tasks.length, done: e.tasks.filter(function (t) { return t.done; }).length, gifts: gifts };
+  var jz = e.items.filter(function (i) { return i.kind !== "mahr"; });
+  return { guests: g.length, inv: sum(ok, cnt), invM: sum(ok, function (x) { return x.m || 0; }), invF: sum(ok, function (x) { return x.f || 0; }), yes: sum(yes, cnt), yesM: sum(yes, function (x) { return x.m || 0; }), yesF: sum(yes, function (x) { return x.f || 0; }),
+    no: g.filter(function (x) { return x.st === "no"; }).length, wait: g.filter(function (x) { return x.st === "new" || x.st === "inv"; }).length,
+    est: est, paid: paid, rest: Math.max(0, est - paid), over: e.budget > 0 && est > e.budget, tasks: e.tasks.length, done: e.tasks.filter(function (t) { return t.done; }).length,
+    jz: sum(e.items, function (i) { return i.est; }), jzBought: sum(e.items.filter(function (i) { return i.bought; }), function (i) { return i.est; }) };
 }
 function costPaid(c) { return sum(c.pay, function (p) { return p.a; }); }
 function personBook(name) {
@@ -153,6 +170,25 @@ function bookPeople() {
   var m = {}; DB.book.forEach(function (b) { var k = b.name.trim(); (m[k] = m[k] || { name: k, inn: 0, out: 0, last: 0 })[b.dir === "in" ? "inn" : "out"] += b.a; m[k].last = Math.max(m[k].last, b.t); });
   return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.last - a.last; });
 }
+
+/* ---- حاسبة الوليمة ---- */
+var FEAST_DEF = [["لحم (غنم / عجل)", "كغ", 0.25, 2000], ["سميد / كسكسي", "كغ", 0.13, 150], ["خضر", "كغ", 0.2, 120], ["حمص وبقول", "كغ", 0.02, 300], ["زيت وسمن", "لتر", 0.04, 250], ["سلطة وفواكه", "كغ", 0.15, 200], ["خبز", "قطعة", 1, 15], ["مشروبات", "لتر", 1.5, 70], ["حلويات", "قطعة", 3, 30]];
+var SHEEP_KG = 15;
+function sheepWord(n) { return n === 1 ? "خروف واحد" : n === 2 ? "خروفان" : n <= 10 ? n + " خرفان" : n + " خروفًا"; }
+function feastOf(e) {
+  if (!e.feast) e.feast = { people: 0, buf: 10, items: FEAST_DEF.map(function (x) { return { id: uid(), n: x[0], u: x[1], per: x[2], p: x[3] }; }) };
+  return e.feast;
+}
+function feastCalc(e) {
+  var f = feastOf(e), s = evStats(e), base = f.people > 0 ? f.people : s.inv, people = Math.ceil(Math.round(base * (100 + f.buf)) / 100);
+  var rows = f.items.map(function (i) { var q = i.per * people, qq = i.u === "قطعة" ? Math.ceil(q) : Math.ceil(q * 2) / 2; return { i: i, q: qq, cost: Math.round(qq * i.p) }; });
+  var total = sum(rows, function (r) { return r.cost; }), meat = rows.filter(function (r) { return r.i.n.indexOf("لحم") === 0; })[0];
+  return { f: f, base: base, people: people, rows: rows, total: total, sheep: meat ? Math.ceil(meat.q / SHEEP_KG) : 0, auto: !(f.people > 0) };
+}
+var DAYS_DEF = [["ليلة الحنّة", -1], ["يوم العرس", 0], ["الوليمة", 1]];
+var SHABKA = ["خاتم الخطوبة", "المحبس (خاتم الزواج)", "سوار", "عقد", "أقراط", "طقم ذهب"];
+var JIHAZ = ["الشورة (ملابس وعطور العروس)", "غرفة النوم", "الأفرشة والأغطية", "أواني المطبخ", "الأجهزة الكهرومنزلية", "القفطان / الملابس التقليدية", "حقيبة وأحذية", "مستحضرات التجميل"];
+var KIND = { mahr: "المهر (الصداق)", shabka: "الشبكة", jihaz: "الجهاز" };
 /* ============ الترخيص (خادم زمورة) ============ */
 var P = "zl_" + LIC.APP + "_", lastErr = "";
 function lnow() { var t = Math.max(Date.now(), +lg(P + "seen") || 0); ls(P + "seen", t); return t; }
@@ -242,41 +278,75 @@ function cd(e) { var d = daysTo(e); return d > 1 ? "بعد " + d + (d <= 10 ? " 
 function home() {
   var evs = DB.events.slice().sort(function (a, b) { var x = daysTo(a), y = daysTo(b); return (x < 0) - (y < 0) || (x < 0 ? y - x : x - y); });
   var hint = DB.events.length && Date.now() - (DB.lastExport || 0) > 14 * DAY ? '<div class="note soft">💾 بياناتك محفوظة في هذا الجهاز فقط. من ⚙ احفظ نسخة احتياطية من حين لآخر.</div>' : "";
-  var bk = bookPeople();
-  return head("أفراح", "الأعراس والمناسبات") + '<div class="wrap">' + licBanner() + hint +
+  var bk = bookPeople(), nx = evs.filter(function (e) { return daysTo(e) >= 0; })[0];
+  var hero = '<div class="hero2"><div class="orn">✦ ✦ ✦</div>' + (nx ? '<div class="mu2">أقرب مناسبة</div><div class="h2n">' + esc(nx.name) + '</div><div class="cdn"><b>' + Math.max(0, daysTo(nx)) + '</b><span>' + (daysTo(nx) === 0 ? "اليوم! ألف مبروك 🎉" : "يومًا متبقية") + "</span></div>" : '<div class="h2n">مرحبًا بك في أفراح</div><div class="mu2">نظّم عرسك أو مناسبتك بهدوء، من الدعوة إلى الوليمة</div>') + "</div>";
+  return head("أفراح", "الأعراس والمناسبات") + '<div class="wrap">' + hero + licBanner() + hint +
     (evs.length ? evs.map(function (e) {
       var s = evStats(e), d = daysTo(e);
-      return '<div class="card" data-act="open" data-id="' + e.id + '" style="cursor:pointer;' + (d < 0 ? "opacity:.7" : "") + '"><div class="row"><div class="grow"><b style="font-size:19px">' + esc(e.name) + '</b><div class="mu">' + TYPES[e.type] + " · " + dfmt(ts12(e.date)) + '</div></div><span class="chip ' + (d >= 0 && d <= 14 ? "part" : d < 0 ? "ok" : "") + '">' + cd(e) + '</span></div><div class="mu" style="margin-top:8px">👥 ' + s.guests + " مدعو (" + s.yes + " مؤكد) · 💰 دُفع " + fmt(s.paid) + " من " + fmt(s.est) + " دج</div></div>";
+      return '<div class="card evc t-' + e.type + '" data-act="open" data-id="' + e.id + '" style="cursor:pointer;' + (d < 0 ? "opacity:.7" : "") + '"><div class="row"><div class="grow"><b style="font-size:19px">' + esc(e.name) + '</b><div class="mu">' + TYPES[e.type] + " · " + dfmt(ts12(e.date)) + (e.place ? " · " + esc(e.place) : "") + '</div></div><span class="chip ' + (d >= 0 && d <= 14 ? "go" : d < 0 ? "ok" : "") + '">' + cd(e) + '</span></div><div class="mu" style="margin-top:8px">👥 ' + s.inv + " مدعو (" + s.yes + " مؤكد) · 💰 " + fmt(s.paid) + " من " + fmt(s.est) + " دج</div></div>";
     }).join("") : '<div class="empty">لا مناسبات بعد.<br>أنشئ أول مناسبة وابدأ تنظيمها.</div>') +
     '<div class="gap"></div><button class="btn" data-act="newev">+ مناسبة جديدة</button><div class="gap"></div><button class="btn line" data-act="bookview">📒 دفتر الواجب' + (bk.length ? " (" + bk.length + ")" : "") + "</button></div>";
 }
 function evRowGuest(e, g) {
   var wa = phoneWa(g.phone), t = "السلام عليكم " + g.name + "، يسرّنا دعوتكم لحضور " + e.name + " يوم " + dfmt(ts12(e.date)) + (e.place ? " في " + e.place : "") + ". حضوركم يشرّفنا.";
-  return '<div class="pay"><div class="av ' + ST[g.st][1] + '">' + ini(g.name) + '</div><div class="grow"><b>' + esc(g.name) + '</b><div class="mu">' + g.count + (g.count === 1 ? " شخص" : " أشخاص") + " · " + ST[g.st][0] + (g.side ? " · " + esc(g.side) : "") + '</div></div>' +
+  var who = [g.m ? "رجال " + g.m : "", g.f ? "نساء " + g.f : ""].filter(Boolean).join(" · ");
+  return '<div class="pay"><div class="av ' + ST[g.st][1] + '">' + ini(g.name) + '</div><div class="grow"><b>' + esc(g.name) + '</b><div class="mu">' + who + " · " + ST[g.st][0] + (g.side ? " · " + esc(g.side) : "") + '</div></div>' +
     (wa ? '<a class="mini" target="_blank" rel="noopener" href="https://wa.me/' + wa + "?text=" + encodeURIComponent(t) + '" aria-label="دعوة واتساب">💬</a>' : "") + '<button class="mini" data-act="guest" data-id="' + g.id + '" aria-label="خيارات">⋯</button></div>';
+}
+function tabGuests(e, s) {
+  var q = UI.q.trim().toLowerCase(), h = UI.hall || "all", list = e.guests.filter(function (g) { return (!q || g.name.toLowerCase().indexOf(q) >= 0) && (h === "all" || (h === "m" ? g.m > 0 : g.f > 0)); });
+  return '<div class="kpis"><div class="kpi"><span>إجمالي المدعوين</span><b>' + s.inv + '</b></div><div class="kpi"><span>مؤكَّد الحضور</span><b style="color:var(--ok)">' + s.yes + '</b></div><div class="kpi"><span>👨 قاعة الرجال</span><b>' + s.invM + ' <small class="mu">(' + s.yesM + ' مؤكد)</small></b></div><div class="kpi"><span>👩 قاعة النساء</span><b>' + s.invF + ' <small class="mu">(' + s.yesF + ' مؤكد)</small></b></div></div>' +
+    '<div class="mu" style="margin:-4px 2px 12px">ينتظرون الرد: ' + s.wait + " · اعتذروا: " + s.no + "</div>" +
+    (e.guests.length ? '<input class="search" id="q" placeholder="🔍 ابحث عن ضيف" value="' + esc(UI.q) + '"><div class="seg">' + [["all", "الكل"], ["m", "👨 رجال"], ["f", "👩 نساء"]].map(function (x) { return '<button class="' + (h === x[0] ? "on" : "") + '" data-act="hall" data-v="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>" : "") +
+    (list.length ? '<div class="card" style="padding:4px 18px">' + list.map(function (g) { return evRowGuest(e, g); }).join("") + "</div>" : '<div class="empty">' + (e.guests.length ? "لا نتائج." : "أضف ضيوفك: اسم العائلة وعدد الرجال وعدد النساء.") + "</div>") +
+    '<div class="gap"></div><button class="btn" data-act="addguest">+ ضيف</button><div class="gap"></div><button class="btn line" data-act="addmany">+ إضافة عدة ضيوف دفعة واحدة</button>';
+}
+function tabDays(e) {
+  var ds = e.days.slice().sort(function (a, b) { return (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")); });
+  return (ds.length ? '<div class="tl">' + ds.map(function (d) {
+    var n = Math.floor((ts12(d.date) - todayUTC() - 12 * 3600000) / DAY + 0.5);
+    return '<div class="tli"><div class="dot"></div><div class="card"><div class="row"><div class="grow"><b style="font-size:17px">' + esc(d.name) + '</b><div class="mu">' + dfmt(ts12(d.date)) + (d.time ? " · " + esc(d.time) : "") + '</div></div><span class="chip ' + (n >= 0 && n <= 7 ? "go" : n < 0 ? "ok" : "") + '">' + (n > 1 ? "بعد " + n + " أيام" : n === 1 ? "غدًا" : n === 0 ? "اليوم" : "مضى") + '</span><button class="mini" data-act="day" data-id="' + d.id + '" aria-label="خيارات">⋯</button></div>' + (d.place ? '<div class="mu" style="margin-top:6px">📍 ' + esc(d.place) + "</div>" : "") + (d.note ? '<div class="mu">' + esc(d.note) + "</div>" : "") + "</div></div>";
+  }).join("") + "</div>" : '<div class="empty">قسّم مناسبتك إلى أيام: ليلة الحنّة، يوم العرس، الوليمة…</div>') +
+    '<div class="gap"></div>' + (ds.length ? "" : '<button class="btn go" data-act="daystarter">✦ ابدأ ببرنامج جاهز (حنّة · عرس · وليمة)</button><div class="gap"></div>') + '<button class="btn" data-act="addday">+ يوم جديد</button>';
+}
+function tabFeast(e, s) {
+  var c = feastCalc(e);
+  return '<div class="card hero"><div class="mu">عدد المدعوين المحسوب للوليمة</div><div class="big2">' + c.people + '</div><div class="mu">' + c.base + (c.auto ? " من قائمة الضيوف" : " (حدّدته أنت)") + " + " + c.f.buf + "% احتياط للمفاجآت</div></div>" +
+    '<div class="row" style="margin-bottom:12px"><button class="btn line" data-act="feastset">✎ تعديل العدد والاحتياط</button></div>' +
+    '<div class="card" style="padding:4px 18px">' + c.rows.map(function (r) {
+      return '<div class="pay" data-act="feastitem" data-id="' + r.i.id + '" style="cursor:pointer"><div class="grow"><b>' + esc(r.i.n) + '</b><div class="mu">' + r.i.per + " " + r.i.u + " للشخص · " + fmt(r.i.p) + " دج/" + r.i.u + '</div></div><div style="text-align:left"><b>' + fmt(r.q) + " " + r.i.u + '</b><div class="mu">' + fmt(r.cost) + " دج</div></div></div>";
+    }).join("") + '</div><div class="card"><div class="row"><div class="grow"><b>التكلفة التقديرية للوليمة</b>' + (c.sheep ? '<div class="mu">🐑 حوالي ' + sheepWord(c.sheep) + " (" + SHEEP_KG + " كغ لحم للخروف)</div>" : "") + '</div><b style="font-size:20px">' + fmt(c.total) + ' دج</b></div></div>' +
+    '<div class="note soft" style="font-size:14px">الكميات والأسعار تقديرية على العادة المتّبعة، اضغط على أي مادة لتعدّل الكمية للشخص أو السعر حسب طبّاخك وسوقك.</div>' +
+    '<button class="btn" data-act="feasttobudget">➕ أضف التكلفة إلى الميزانية</button><div class="gap"></div><button class="btn line" data-act="feastadd">+ مادة أخرى</button>';
+}
+function tabBudget(e, s) {
+  return '<div class="kpis"><div class="kpi"><span>التكلفة المقدّرة</span><b style="color:' + (s.over ? "var(--bad)" : "inherit") + '">' + fmt(s.est) + ' دج</b></div><div class="kpi"><span>المدفوع</span><b style="color:var(--ok)">' + fmt(s.paid) + ' دج</b></div><div class="kpi"><span>المتبقي للدفع</span><b>' + fmt(s.rest) + ' دج</b></div><div class="kpi"><span>الميزانية المحددة</span><b>' + (e.budget ? fmt(e.budget) + " دج" : "—") + "</b></div></div>" +
+    (s.over ? '<div class="note warn"><b>⚠ التكلفة تتجاوز ميزانيتك</b> بمقدار ' + fmt(s.est - e.budget) + " دج</div>" : "") +
+    (e.costs.length ? e.costs.map(function (c) {
+      var p = costPaid(c), pc = c.est ? Math.min(100, Math.round(p / c.est * 100)) : 0;
+      return '<div class="card"><div class="row"><div class="grow"><b>' + esc(c.item) + "</b>" + (c.vendor ? '<div class="mu">' + esc(c.vendor) + "</div>" : "") + '</div><button class="mini" data-act="cost" data-id="' + c.id + '" aria-label="خيارات">⋯</button></div><div class="bar"><i style="width:' + pc + '%"></i></div><div class="row" style="margin-top:8px"><div class="grow mu">دُفع ' + fmt(p) + " من " + fmt(c.est) + " دج" + (p >= c.est && c.est > 0 ? " ✓" : "") + '</div>' + (p < c.est ? '<button class="btn sm" data-act="costpay" data-id="' + c.id + '">+ دفعة</button>' : "") + "</div></div>";
+    }).join("") : '<div class="empty">أضف بنود المصاريف: القاعة، الطبّاخ، التصوير، الديكور…</div>') + '<div class="gap"></div><button class="btn" data-act="addcost">+ بند مصروف</button>';
+}
+function tabJihaz(e, s) {
+  var out = '<div class="kpis"><div class="kpi"><span>مجموع المهر والشبكة والجهاز</span><b>' + fmt(s.jz) + ' دج</b></div><div class="kpi"><span>ما اشتُري أو دُفع</span><b style="color:var(--ok)">' + fmt(s.jzBought) + " دج</b></div></div>";
+  ["mahr", "shabka", "jihaz"].forEach(function (k) {
+    var its = e.items.filter(function (i) { return i.kind === k; }), t = sum(its, function (i) { return i.est; });
+    out += "<h2>" + KIND[k] + (its.length ? " · " + fmt(t) + " دج" : "") + "</h2>" + (its.length ? '<div class="card" style="padding:4px 18px">' + its.map(function (i) {
+      return '<div class="pay"><button class="num ' + (i.bought ? "done" : "") + '" data-act="itemtoggle" data-id="' + i.id + '" aria-label="تم">' + (i.bought ? "✓" : "") + '</button><div class="grow"><b style="' + (i.bought ? "opacity:.65" : "") + '">' + esc(i.item) + '</b><div class="mu">' + (i.est ? fmt(i.est) + " دج" : "لم يُسعَّر بعد") + (i.by ? " · " + esc(i.by) : "") + '</div></div><button class="mini" data-act="item" data-id="' + i.id + '" aria-label="خيارات">⋯</button></div>';
+    }).join("") + "</div>" : '<div class="mu" style="margin:0 4px 6px">لا بنود.</div>') + '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn line sm" data-act="additem" data-k="' + k + '">+ بند</button>' + (k !== "mahr" ? '<button class="btn line sm" data-act="itemstarter" data-k="' + k + '">📋 قائمة جاهزة</button>' : "") + "</div>";
+  });
+  return out;
+}
+function tabTasks(e, s) {
+  return '<div class="mu" style="margin-bottom:10px">أُنجز ' + s.done + " من " + s.tasks + " مهمة</div>" + (e.tasks.length ? '<div class="card" style="padding:4px 18px">' + e.tasks.slice().sort(function (a, b) { return a.done - b.done || (a.due || "9").localeCompare(b.due || "9"); }).map(function (t) {
+    var late = !t.done && t.due && ts12(t.due) < Date.now() - DAY / 2;
+    return '<div class="pay"><button class="num ' + (t.done ? "done" : "") + '" data-act="toggle" data-id="' + t.id + '" aria-label="تم">' + (t.done ? "✓" : "") + '</button><div class="grow"><b style="' + (t.done ? "text-decoration:line-through;opacity:.6" : "") + '">' + esc(t.t) + '</b>' + (t.due ? '<div class="mu" style="' + (late ? "color:var(--bad);font-weight:700" : "") + '">' + (late ? "⚠ متأخرة · " : "") + dfmt(ts12(t.due)) + "</div>" : "") + '</div><button class="mini" data-act="deltask" data-id="' + t.id + '" aria-label="حذف">✕</button></div>';
+  }).join("") + "</div>" : '<div class="empty">لا مهام بعد.</div>') + '<div class="gap"></div><button class="btn" data-act="addtask">+ مهمة</button><div class="gap"></div><button class="btn line" data-act="starter">📋 اقتراح مهام جاهزة</button>';
 }
 function evView() {
   var e = E(UI.eid); if (!e) { UI.view = "home"; return home(); }
-  var s = evStats(e), tabs = [["guests", "الضيوف"], ["budget", "الميزانية"], ["tasks", "المهام"]], b = "";
-  if (UI.tab === "guests") {
-    var q = UI.q.trim().toLowerCase(), list = e.guests.filter(function (g) { return !q || g.name.toLowerCase().indexOf(q) >= 0; });
-    b = '<div class="kpis"><div class="kpi"><span>المدعوون</span><b>' + s.inv + '</b></div><div class="kpi"><span>مؤكَّد الحضور</span><b style="color:var(--ok)">' + s.yes + '</b></div><div class="kpi"><span>ينتظرون الرد</span><b>' + s.wait + '</b></div><div class="kpi"><span>اعتذروا</span><b>' + s.no + "</b></div></div>" +
-      (e.guests.length ? '<input class="search" id="q" placeholder="🔍 ابحث عن ضيف" value="' + esc(UI.q) + '">' : "") +
-      (list.length ? '<div class="card" style="padding:4px 18px">' + list.map(function (g) { return evRowGuest(e, g); }).join("") + "</div>" : '<div class="empty">' + (e.guests.length ? "لا نتائج." : "أضف ضيوفك: اسم العائلة وعدد الأشخاص.") + "</div>") +
-      '<div class="gap"></div><button class="btn" data-act="addguest">+ ضيف</button><div class="gap"></div><button class="btn line" data-act="addmany">+ إضافة عدة ضيوف دفعة واحدة</button>';
-  } else if (UI.tab === "budget") {
-    b = '<div class="kpis"><div class="kpi"><span>التكلفة المقدّرة</span><b style="color:' + (s.over ? "var(--bad)" : "inherit") + '">' + fmt(s.est) + ' دج</b></div><div class="kpi"><span>المدفوع</span><b style="color:var(--ok)">' + fmt(s.paid) + ' دج</b></div><div class="kpi"><span>المتبقي للدفع</span><b>' + fmt(s.rest) + ' دج</b></div><div class="kpi"><span>الميزانية المحددة</span><b>' + (e.budget ? fmt(e.budget) + " دج" : "—") + "</b></div></div>" +
-      (s.over ? '<div class="note warn"><b>⚠ التكلفة تتجاوز ميزانيتك</b> بمقدار ' + fmt(s.est - e.budget) + " دج</div>" : "") +
-      (e.costs.length ? e.costs.map(function (c) {
-        var p = costPaid(c), pc = c.est ? Math.min(100, Math.round(p / c.est * 100)) : 0;
-        return '<div class="card"><div class="row"><div class="grow"><b>' + esc(c.item) + "</b>" + (c.vendor ? '<div class="mu">' + esc(c.vendor) + "</div>" : "") + '</div><button class="mini" data-act="cost" data-id="' + c.id + '" aria-label="خيارات">⋯</button></div><div class="bar"><i style="width:' + pc + '%"></i></div><div class="row" style="margin-top:8px"><div class="grow mu">دُفع ' + fmt(p) + " من " + fmt(c.est) + " دج" + (p >= c.est && c.est > 0 ? " ✓" : "") + '</div>' + (p < c.est ? '<button class="btn sm" data-act="costpay" data-id="' + c.id + '">+ دفعة</button>' : "") + "</div></div>";
-      }).join("") : '<div class="empty">أضف بنود المصاريف: القاعة، الطبخ، التصوير، الفستان…</div>') + '<div class="gap"></div><button class="btn" data-act="addcost">+ بند مصروف</button>';
-  } else {
-    b = '<div class="mu" style="margin-bottom:10px">أُنجز ' + s.done + " من " + s.tasks + " مهمة</div>" + (e.tasks.length ? '<div class="card" style="padding:4px 18px">' + e.tasks.slice().sort(function (a, b) { return a.done - b.done || (a.due || "9").localeCompare(b.due || "9"); }).map(function (t) {
-      var late = !t.done && t.due && ts12(t.due) < Date.now() - DAY / 2;
-      return '<div class="pay"><button class="num ' + (t.done ? "done" : "") + '" data-act="toggle" data-id="' + t.id + '" aria-label="تم">' + (t.done ? "✓" : "") + '</button><div class="grow"><b style="' + (t.done ? "text-decoration:line-through;opacity:.6" : "") + '">' + esc(t.t) + '</b>' + (t.due ? '<div class="mu" style="' + (late ? "color:var(--bad);font-weight:700" : "") + '">' + (late ? "⚠ متأخرة · " : "") + dfmt(ts12(t.due)) + "</div>" : "") + '</div><button class="mini" data-act="deltask" data-id="' + t.id + '" aria-label="حذف">✕</button></div>';
-    }).join("") + "</div>" : '<div class="empty">لا مهام بعد.</div>') + '<div class="gap"></div><button class="btn" data-act="addtask">+ مهمة</button><div class="gap"></div><button class="btn line" data-act="starter">📋 اقتراح مهام جاهزة</button>';
-  }
+  var s = evStats(e), tabs = [["guests", "الضيوف"], ["days", "الأيام"], ["feast", "الوليمة"], ["budget", "الميزانية"], ["jihaz", "المهر والجهاز"], ["tasks", "المهام"]];
+  var b = UI.tab === "guests" ? tabGuests(e, s) : UI.tab === "days" ? tabDays(e) : UI.tab === "feast" ? tabFeast(e, s) : UI.tab === "budget" ? tabBudget(e, s) : UI.tab === "jihaz" ? tabJihaz(e, s) : tabTasks(e, s);
   return head(e.name, TYPES[e.type] + " · " + cd(e), true) + '<div class="wrap"><div class="seg" style="margin-bottom:14px">' + tabs.map(function (t) { return '<button class="' + (UI.tab === t[0] ? "on" : "") + '" data-act="tab" data-v="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>" + b +
     '<div class="gap"></div><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn line sm" data-act="evprint">🖨 طباعة / PDF</button><button class="btn line sm" data-act="editev">تعديل المناسبة</button><button class="btn bad sm" data-act="delev">حذف</button></div></div>';
 }
@@ -325,8 +395,13 @@ function render() {
 /* ============ طباعة ============ */
 function printNow(html) { $("#printarea").innerHTML = html; toast("اختر «حفظ بتنسيق PDF» من نافذة الطباعة"); setTimeout(function () { window.print(); }, 700); }
 function evPrint(e) {
-  var s = evStats(e);
-  return "<h2 style=\"margin:0\">" + esc(e.name) + "</h2><p>" + TYPES[e.type] + " · " + dfmt(ts12(e.date)) + (e.place ? " · " + esc(e.place) : "") + "</p><h3>الضيوف (" + s.inv + " شخص)</h3><table><thead><tr><th>الاسم</th><th>العدد</th><th>الحالة</th><th>الهاتف</th></tr></thead><tbody>" + e.guests.map(function (g) { return '<tr><td class="n">' + esc(g.name) + "</td><td>" + g.count + "</td><td>" + ST[g.st][0] + "</td><td>" + esc(g.phone || "") + "</td></tr>"; }).join("") + "</tbody></table><h3>الميزانية</h3><table><thead><tr><th>البند</th><th>المقدَّر</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>" + e.costs.map(function (c) { return '<tr><td class="n">' + esc(c.item) + "</td><td>" + fmt(c.est) + "</td><td>" + fmt(costPaid(c)) + "</td><td>" + fmt(Math.max(0, c.est - costPaid(c))) + "</td></tr>"; }).join("") + "<tr><td class=\"n\"><b>المجموع</b></td><td><b>" + fmt(s.est) + "</b></td><td><b>" + fmt(s.paid) + "</b></td><td><b>" + fmt(s.rest) + "</b></td></tr></tbody></table>";
+  var s = evStats(e), c = feastCalc(e);
+  return "<h2 style=\"margin:0\">" + esc(e.name) + "</h2><p>" + TYPES[e.type] + " · " + dfmt(ts12(e.date)) + (e.place ? " · " + esc(e.place) : "") + "</p>" +
+    (e.days.length ? "<h3>البرنامج</h3><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الوقت</th><th>المكان</th></tr></thead><tbody>" + e.days.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (d) { return '<tr><td class="n">' + esc(d.name) + "</td><td>" + dfmt(ts12(d.date)) + "</td><td>" + esc(d.time || "") + "</td><td>" + esc(d.place || "") + "</td></tr>"; }).join("") + "</tbody></table>" : "") +
+    "<h3>الضيوف: " + s.inv + " (رجال " + s.invM + " · نساء " + s.invF + ")</h3><table><thead><tr><th>الاسم</th><th>رجال</th><th>نساء</th><th>الحالة</th><th>الهاتف</th></tr></thead><tbody>" + e.guests.map(function (g) { return '<tr><td class="n">' + esc(g.name) + "</td><td>" + (g.m || 0) + "</td><td>" + (g.f || 0) + "</td><td>" + ST[g.st][0] + "</td><td>" + esc(g.phone || "") + "</td></tr>"; }).join("") + "</tbody></table>" +
+    "<h3>الوليمة (" + c.people + " شخص)</h3><table><thead><tr><th>المادة</th><th>الكمية</th><th>التكلفة</th></tr></thead><tbody>" + c.rows.map(function (r) { return '<tr><td class="n">' + esc(r.i.n) + "</td><td>" + fmt(r.q) + " " + r.i.u + "</td><td>" + fmt(r.cost) + "</td></tr>"; }).join("") + "<tr><td class=\"n\"><b>المجموع</b></td><td>" + (c.sheep ? sheepWord(c.sheep) : "") + "</td><td><b>" + fmt(c.total) + "</b></td></tr></tbody></table>" +
+    "<h3>الميزانية</h3><table><thead><tr><th>البند</th><th>المقدَّر</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>" + e.costs.map(function (c) { return '<tr><td class="n">' + esc(c.item) + "</td><td>" + fmt(c.est) + "</td><td>" + fmt(costPaid(c)) + "</td><td>" + fmt(Math.max(0, c.est - costPaid(c))) + "</td></tr>"; }).join("") + "<tr><td class=\"n\"><b>المجموع</b></td><td><b>" + fmt(s.est) + "</b></td><td><b>" + fmt(s.paid) + "</b></td><td><b>" + fmt(s.rest) + "</b></td></tr></tbody></table>" +
+    (e.items.length ? "<h3>المهر والشبكة والجهاز</h3><table><thead><tr><th>البند</th><th>القسم</th><th>التكلفة</th><th>تم</th></tr></thead><tbody>" + e.items.map(function (i) { return '<tr><td class="n">' + esc(i.item) + "</td><td>" + KIND[i.kind] + "</td><td>" + fmt(i.est) + "</td><td>" + (i.bought ? "✓" : "") + "</td></tr>"; }).join("") + "</tbody></table>" : "");
 }
 var STARTER = ["تحديد القاعة وحجزها", "تحديد قائمة المدعوين", "طباعة بطاقات الدعوة وتوزيعها", "حجز المصوّر", "اختيار الفستان / البدلة", "الاتفاق على الطبّاخ والقائمة", "حجز الحلويات والكعكة", "حجز الموسيقى / الفرقة", "تأكيد الحضور مع الضيوف", "ترتيب النقل والإقامة للأقارب", "مراجعة كل المدفوعات قبل اليوم الموعود"];
 function numAttr(max) { return 'type="number" inputmode="numeric" min="1"' + (max ? ' max="' + max + '"' : ""); }
@@ -346,7 +421,7 @@ var A = {
   bg: function (d, e) { if (e.target.classList.contains("sheetbg")) A.close(); },
   newev: async function () {
     var r = await ask({ title: "مناسبة جديدة", fields: evFields(null), ok: "إنشاء", validate: evValid }); if (!r) return;
-    var e = { id: uid(), name: r[0].trim(), type: r[1], date: r[2], place: r[3].trim(), budget: Math.round(+r[4]) || 0, guests: [], costs: [], tasks: [], created: Date.now() };
+    var e = { id: uid(), name: r[0].trim(), type: r[1], date: r[2], place: r[3].trim(), budget: Math.round(+r[4]) || 0, guests: [], costs: [], tasks: [], days: [], items: [], feast: null, created: Date.now() };
     DB.events.push(e); save(); UI.view = "ev"; UI.eid = e.id; UI.tab = "guests"; render(); toast("تم إنشاء المناسبة ✓");
   },
   editev: async function () {
@@ -354,18 +429,66 @@ var A = {
     e.name = r[0].trim(); e.type = r[1]; e.date = r[2]; e.place = r[3].trim(); e.budget = Math.round(+r[4]) || 0; save(); render(); toast("تم الحفظ ✓");
   },
   delev: async function () { var e = cur(); if (await yes({ title: "حذف «" + e.name + "»؟", text: "سيُحذف نهائيًا مع ضيوفه ومصاريفه ومهامه.", ok: "حذف نهائيًا", danger: true })) { DB.events = DB.events.filter(function (x) { return x !== e; }); save(); UI.view = "home"; render(); toast("تم الحذف"); } },
+  hall: function (d) { UI.hall = d.v; render(); },
   addguest: async function () {
-    var e = cur(), r = await ask({ title: "ضيف جديد", fields: [{ label: "الاسم / العائلة", value: "", attrs: 'maxlength="50"' }, { label: "عدد الأشخاص", value: 1, attrs: numAttr(50) }, { label: "الهاتف (اختياري)", value: "", attrs: 'type="tel" maxlength="20"' }, { label: "من جهة (اختياري: العريس / العروس / أصدقاء…)", value: "", attrs: 'maxlength="20"' }], ok: "إضافة", validate: function (v) { return !v[0].trim() ? "اكتب الاسم" : !(Math.round(+v[1]) >= 1) ? "عدد الأشخاص غير صحيح" : ""; } }); if (!r) return;
-    e.guests.push({ id: uid(), name: r[0].trim(), count: Math.round(+r[1]), phone: r[2].trim(), side: r[3].trim(), st: "new" }); save(); render(); toast("تمت الإضافة ✓");
+    var e = cur(), r = await ask({ title: "ضيف جديد", fields: [{ label: "الاسم / العائلة", value: "", attrs: 'maxlength="50"' }, { label: "عدد الرجال", value: 1, attrs: 'type="number" inputmode="numeric" min="0" max="50"' }, { label: "عدد النساء", value: 1, attrs: 'type="number" inputmode="numeric" min="0" max="50"' }, { label: "الهاتف (اختياري)", value: "", attrs: 'type="tel" maxlength="20"' }, { label: "من جهة (العريس / العروس / أصدقاء…)", value: "", attrs: 'maxlength="20"' }], ok: "إضافة", validate: function (v) { return !v[0].trim() ? "اكتب الاسم" : (Math.round(+v[1] || 0) + Math.round(+v[2] || 0)) < 1 ? "أدخل عدد الرجال أو النساء" : ""; } }); if (!r) return;
+    e.guests.push({ id: uid(), name: r[0].trim(), m: Math.max(0, Math.round(+r[1] || 0)), f: Math.max(0, Math.round(+r[2] || 0)), phone: r[3].trim(), side: r[4].trim(), st: "new" }); save(); render(); toast("تمت الإضافة ✓");
   },
   addmany: async function () {
-    var e = cur(), r = await ask({ title: "عدة ضيوف", text: "اكتب الأسماء مفصولة بفاصلة (،) — كل اسم يُسجَّل بشخص واحد ويمكنك تعديل العدد لاحقًا.", fields: [{ label: "الأسماء", value: "", attrs: 'maxlength="1500"' }], ok: "إضافة", validate: function (v) { return v[0].split(/[,،\n]/).some(function (x) { return x.trim(); }) ? "" : "اكتب اسمًا واحدًا على الأقل"; } }); if (!r) return;
-    var n = 0; r[0].split(/[,،\n]/).forEach(function (x) { x = x.trim(); if (x) { e.guests.push({ id: uid(), name: x.slice(0, 50), count: 1, phone: "", side: "", st: "new" }); n++; } }); save(); render(); toast("أُضيف " + n + " ضيف ✓");
+    var e = cur(), r = await ask({ title: "عدة ضيوف", text: "اكتب الأسماء مفصولة بفاصلة (،). كل اسم يُسجَّل بشخص واحد ويمكنك تعديله لاحقًا.", fields: [{ label: "الأسماء", value: "", attrs: 'maxlength="1500"' }, { label: "القاعة", value: "f", options: [["m", "رجال"], ["f", "نساء"]] }], ok: "إضافة", validate: function (v) { return v[0].split(/[,،\n]/).some(function (x) { return x.trim(); }) ? "" : "اكتب اسمًا واحدًا على الأقل"; } }); if (!r) return;
+    var n = 0; r[0].split(/[,،\n]/).forEach(function (x) { x = x.trim(); if (x) { e.guests.push({ id: uid(), name: x.slice(0, 50), m: r[1] === "m" ? 1 : 0, f: r[1] === "f" ? 1 : 0, phone: "", side: "", st: "new" }); n++; } }); save(); render(); toast("أُضيف " + n + " ضيف ✓");
   },
   guest: async function (d) {
     var e = cur(), g = e.guests.filter(function (x) { return x.id === d.id; })[0]; if (!g) return;
-    var r = await ask({ title: g.name, fields: [{ label: "الحالة", value: g.st, options: [["new", "لم تُوجَّه الدعوة"], ["inv", "دُعي (ينتظر الرد)"], ["yes", "سيحضر"], ["no", "اعتذر"], ["del", "🗑 حذف هذا الضيف"]] }, { label: "الاسم", value: g.name, attrs: 'maxlength="50"' }, { label: "عدد الأشخاص", value: g.count, attrs: numAttr(50) }, { label: "الهاتف", value: g.phone || "", attrs: 'type="tel" maxlength="20"' }, { label: "من جهة", value: g.side || "", attrs: 'maxlength="20"' }], ok: "حفظ", validate: function (v) { return v[0] === "del" ? "" : !v[1].trim() ? "اكتب الاسم" : !(Math.round(+v[2]) >= 1) ? "عدد الأشخاص غير صحيح" : ""; } }); if (!r) return;
-    if (r[0] === "del") e.guests = e.guests.filter(function (x) { return x !== g; }); else { g.st = r[0]; g.name = r[1].trim(); g.count = Math.round(+r[2]); g.phone = r[3].trim(); g.side = r[4].trim(); } save(); render();
+    var r = await ask({ title: g.name, fields: [{ label: "الحالة", value: g.st, options: [["new", "لم تُوجَّه الدعوة"], ["inv", "دُعي (ينتظر الرد)"], ["yes", "سيحضر"], ["no", "اعتذر"], ["del", "🗑 حذف هذا الضيف"]] }, { label: "الاسم", value: g.name, attrs: 'maxlength="50"' }, { label: "عدد الرجال", value: g.m || 0, attrs: 'type="number" inputmode="numeric" min="0" max="50"' }, { label: "عدد النساء", value: g.f || 0, attrs: 'type="number" inputmode="numeric" min="0" max="50"' }, { label: "الهاتف", value: g.phone || "", attrs: 'type="tel" maxlength="20"' }, { label: "من جهة", value: g.side || "", attrs: 'maxlength="20"' }], ok: "حفظ", validate: function (v) { return v[0] === "del" ? "" : !v[1].trim() ? "اكتب الاسم" : (Math.round(+v[2] || 0) + Math.round(+v[3] || 0)) < 1 ? "أدخل عدد الرجال أو النساء" : ""; } }); if (!r) return;
+    if (r[0] === "del") e.guests = e.guests.filter(function (x) { return x !== g; }); else { g.st = r[0]; g.name = r[1].trim(); g.m = Math.max(0, Math.round(+r[2] || 0)); g.f = Math.max(0, Math.round(+r[3] || 0)); g.phone = r[4].trim(); g.side = r[5].trim(); } save(); render();
+  },
+  /* ---- الأيام ---- */
+  daystarter: async function () {
+    var e = cur(); if (!await yes({ title: "برنامج جاهز؟", text: "تُضاف ليلة الحنّة (قبل العرس بيوم) ويوم العرس والوليمة (بعده بيوم)، وتعدّل التواريخ كما تشاء.", ok: "أضفها" })) return;
+    DAYS_DEF.forEach(function (x) { e.days.push({ id: uid(), name: x[0], date: new Date(ts12(e.date) + x[1] * DAY).toISOString().slice(0, 10), time: "", place: e.place || "", note: "" }); }); save(); render();
+  },
+  addday: async function () {
+    var e = cur(), r = await ask({ title: "يوم جديد", fields: [{ label: "الاسم", value: "", attrs: 'maxlength="40" list="dayn"' }, { label: "التاريخ", value: e.date, attrs: 'type="date"' }, { label: "الوقت (اختياري، مثال: بعد العصر)", value: "", attrs: 'maxlength="30"' }, { label: "المكان (اختياري)", value: "", attrs: 'maxlength="60"' }, { label: "ملاحظة (اختياري)", value: "", attrs: 'maxlength="80"' }], ok: "إضافة", validate: function (v) { return !v[0].trim() ? "اكتب اسم اليوم (حنّة، عرس، وليمة، صباحية…)" : !v[1] ? "اختر التاريخ" : ""; } }); if (!r) return;
+    e.days.push({ id: uid(), name: r[0].trim(), date: r[1], time: r[2].trim(), place: r[3].trim(), note: r[4].trim() }); save(); render();
+  },
+  day: async function (d) {
+    var e = cur(), x = e.days.filter(function (y) { return y.id === d.id; })[0]; if (!x) return;
+    var r = await ask({ title: x.name, fields: [{ label: "الاسم", value: x.name, attrs: 'maxlength="40"' }, { label: "التاريخ", value: x.date, attrs: 'type="date"' }, { label: "الوقت", value: x.time || "", attrs: 'maxlength="30"' }, { label: "المكان", value: x.place || "", attrs: 'maxlength="60"' }, { label: "ملاحظة", value: x.note || "", attrs: 'maxlength="80"' }, { label: "إجراء", value: "keep", options: [["keep", "حفظ التعديلات"], ["del", "🗑 حذف هذا اليوم"]] }], ok: "تطبيق", validate: function (v) { return v[5] === "del" ? "" : !v[0].trim() ? "اكتب الاسم" : !v[1] ? "اختر التاريخ" : ""; } }); if (!r) return;
+    if (r[5] === "del") e.days = e.days.filter(function (y) { return y !== x; }); else { x.name = r[0].trim(); x.date = r[1]; x.time = r[2].trim(); x.place = r[3].trim(); x.note = r[4].trim(); } save(); render();
+  },
+  /* ---- الوليمة ---- */
+  feastset: async function () {
+    var e = cur(), c = feastCalc(e), r = await ask({ title: "عدد الوليمة", text: "اتركه فارغًا ليُحسب تلقائيًا من قائمة الضيوف (" + evStats(e).inv + " شخص).", fields: [{ label: "عدد الأشخاص (اختياري)", value: c.f.people || "", attrs: 'type="number" inputmode="numeric" min="0" max="5000"' }, { label: "نسبة احتياط للمفاجآت (%)", value: c.f.buf, attrs: 'type="number" inputmode="numeric" min="0" max="100"' }], ok: "حفظ" }); if (!r) return;
+    c.f.people = Math.max(0, Math.round(+r[0] || 0)); c.f.buf = Math.min(100, Math.max(0, Math.round(+r[1] || 0))); save(); render();
+  },
+  feastitem: async function (d) {
+    var e = cur(), f = feastOf(e), i = f.items.filter(function (x) { return x.id === d.id; })[0]; if (!i) return;
+    var r = await ask({ title: i.n, fields: [{ label: "الكمية للشخص الواحد (" + i.u + ")", value: i.per, attrs: 'type="number" step="any" min="0"' }, { label: "السعر (دج / " + i.u + ")", value: i.p, attrs: 'type="number" step="any" min="0"' }, { label: "إجراء", value: "keep", options: [["keep", "حفظ"], ["del", "🗑 حذف المادة"]] }], ok: "تطبيق", validate: function (v) { return v[2] === "del" ? "" : !(+v[0] >= 0) || !(+v[1] >= 0) ? "أدخل أرقامًا صحيحة" : ""; } }); if (!r) return;
+    if (r[2] === "del") f.items = f.items.filter(function (x) { return x !== i; }); else { i.per = +r[0]; i.p = +r[1]; } save(); render();
+  },
+  feastadd: async function () {
+    var e = cur(), f = feastOf(e), r = await ask({ title: "مادة جديدة", fields: [{ label: "الاسم", value: "", attrs: 'maxlength="40"' }, { label: "الوحدة", value: "كغ", options: [["كغ", "كغ"], ["لتر", "لتر"], ["قطعة", "قطعة"]] }, { label: "الكمية للشخص الواحد", value: "", attrs: 'type="number" step="any" min="0"' }, { label: "السعر (دج للوحدة)", value: "", attrs: 'type="number" step="any" min="0"' }], ok: "إضافة", validate: function (v) { return !v[0].trim() ? "اكتب الاسم" : !(+v[2] > 0) ? "اكتب الكمية للشخص" : !(+v[3] >= 0) ? "اكتب السعر" : ""; } }); if (!r) return;
+    f.items.push({ id: uid(), n: r[0].trim(), u: r[1], per: +r[2], p: +r[3] }); save(); render();
+  },
+  feasttobudget: async function () {
+    var e = cur(), c = feastCalc(e); if (!await yes({ title: "إضافة إلى الميزانية؟", text: "يُضاف بند «الوليمة» بتكلفة " + fmt(c.total) + " دج" + (e.costs.some(function (x) { return x.item === "الوليمة"; }) ? " (يُحدَّث البند الموجود)" : "") + ".", ok: "أضف" })) return;
+    var ex = e.costs.filter(function (x) { return x.item === "الوليمة"; })[0]; if (ex) ex.est = c.total; else e.costs.push({ id: uid(), item: "الوليمة", est: c.total, vendor: "", pay: [] }); save(); UI.tab = "budget"; render(); toast("تمت الإضافة ✓");
+  },
+  /* ---- المهر والشبكة والجهاز ---- */
+  additem: async function (d) {
+    var e = cur(), r = await ask({ title: KIND[d.k], fields: [{ label: "البند", value: d.k === "mahr" ? "المهر" : "", attrs: 'maxlength="50"' }, { label: "التكلفة (دج) — 0 إن لم يُسعَّر", value: "", attrs: 'type="number" inputmode="numeric" min="0"' }, { label: "من طرف (اختياري: العريس / أهل العروس…)", value: "", attrs: 'maxlength="30"' }], ok: "إضافة", validate: function (v) { return v[0].trim() ? "" : "اكتب البند"; } }); if (!r) return;
+    e.items.push({ id: uid(), kind: d.k, item: r[0].trim(), est: Math.max(0, Math.round(+r[1] || 0)), by: r[2].trim(), bought: false }); save(); render();
+  },
+  itemstarter: async function (d) {
+    var e = cur(), list = d.k === "shabka" ? SHABKA : JIHAZ; if (!await yes({ title: "قائمة جاهزة؟", text: "تُضاف " + list.length + " بنود شائعة، وتحذف ما لا يلزمك.", ok: "أضفها" })) return;
+    list.forEach(function (t) { if (!e.items.some(function (x) { return x.item === t && x.kind === d.k; })) e.items.push({ id: uid(), kind: d.k, item: t, est: 0, by: "", bought: false }); }); save(); render();
+  },
+  itemtoggle: function (d) { var i = cur().items.filter(function (x) { return x.id === d.id; })[0]; if (i) { i.bought = !i.bought; save(); render(); } },
+  item: async function (d) {
+    var e = cur(), i = e.items.filter(function (x) { return x.id === d.id; })[0]; if (!i) return;
+    var r = await ask({ title: i.item, fields: [{ label: "البند", value: i.item, attrs: 'maxlength="50"' }, { label: "التكلفة (دج)", value: i.est, attrs: 'type="number" inputmode="numeric" min="0"' }, { label: "من طرف", value: i.by || "", attrs: 'maxlength="30"' }, { label: "إجراء", value: "keep", options: [["keep", "حفظ التعديلات"], ["del", "🗑 حذف البند"]] }], ok: "تطبيق", validate: function (v) { return v[3] === "del" || v[0].trim() ? "" : "اكتب البند"; } }); if (!r) return;
+    if (r[3] === "del") e.items = e.items.filter(function (x) { return x !== i; }); else { i.item = r[0].trim(); i.est = Math.max(0, Math.round(+r[1] || 0)); i.by = r[2].trim(); } save(); render();
   },
   addcost: async function () {
     var e = cur(), r = await ask({ title: "بند مصروف", fields: [{ label: "البند (القاعة، الطبخ، التصوير…)", value: "", attrs: 'maxlength="40"' }, { label: "التكلفة المتفق عليها (دج)", value: "", attrs: numAttr() }, { label: "المتعامل (اختياري)", value: "", attrs: 'maxlength="40"' }], ok: "إضافة", validate: function (v) { return !v[0].trim() ? "اكتب اسم البند" : !(Math.round(+v[1]) > 0) ? "اكتب التكلفة" : ""; } }); if (!r) return;
