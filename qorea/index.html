@@ -156,7 +156,7 @@ function licSync(name) {
     return verify(LIC.APP + ":" + CODE + "|" + j.state + "|" + j.until + "|" + j.ts, j.sig).then(function (ok) {
       if (!ok) return fail();
       if (Math.abs(Date.now() - j.ts) > SKEW) return "CLOCK";
-      ls(P + "o_state", j.state); ls(P + "o_until", j.until); ls(P + "o_chk", lnow()); return j.state;
+      ls(P + "o_state", j.state); ls(P + "o_until", j.until); ls(P + "o_key", j.key || ""); ls(P + "o_chk", lnow()); return j.state;
     });
   }).catch(function () { return fail(); });
 }
@@ -273,7 +273,7 @@ function sheetHTML() {
 }
 function licText() { var l = UI.lic; return l.s === "TRIAL" ? "تجربة مجانية (" + l.left + " أيام)" : l.s === "LICENSED" ? (l.until ? "ساري حتى " + dfmt(l.until) : "ساري بلا انتهاء") : "منتهٍ"; }
 function menuHTML() {
-  return "<h3>القائمة</h3><div class=\"card mu\">الاشتراك: <b style=\"color:var(--ink)\">" + licText() + '</b><br>رمز جهازك: <b dir="ltr" style="color:var(--ink)">' + PRETTY + '</b></div>' +
+  return "<h3>القائمة</h3><div class=\"card mu\">الاشتراك: <b style=\"color:var(--ink)\">" + licText() + '</b><br>رمز جهازك: <b dir="ltr" style="color:var(--ink)">' + PRETTY + '</b>' + (lg(P + "o_key") && UI.lic.s === "LICENSED" ? '<br>مفتاح التفعيل: <b dir="ltr" style="color:var(--ok)">' + esc(lg(P + "o_key")) + "</b>" : "") + '</div>' +
     '<button class="btn line" data-act="sheet" data-v="lic">طلب تفعيل / تجديد الاشتراك</button><button class="btn line" data-act="export" style="margin-top:8px">💾 حفظ نسخة احتياطية</button>' +
     '<label class="btn line" style="margin-top:8px;cursor:pointer">📂 استرجاع نسخة احتياطية<input id="imp" type="file" accept=".json,application/json" style="display:none"></label>' +
     '<div class="mu" style="margin-top:12px;line-height:1.7">بياناتك محفوظة في هذا الجهاز فقط. احفظ نسخة احتياطية قبل تغيير الهاتف أو مسح بيانات المتصفح.</div>';
