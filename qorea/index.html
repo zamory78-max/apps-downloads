@@ -215,19 +215,19 @@ function tabNow(g) {
     var on = !!g.paid[c + ":" + m.id];
     return '<div class="pay"><button class="tg ' + (on ? "on" : "") + '" data-act="pay" data-r="' + c + '" data-m="' + m.id + '" aria-label="' + (on ? "تراجع" : "تسجيل الدفع") + '">' + (on ? "✓" : "") + '</button><div class="grow"><b>' + esc(m.name) + "</b>" + (m.id === b.id ? ' <span class="chip go">المستفيد</span>' : "") + '<div class="mu">' + (on ? "دفع" : "لم يدفع بعد") + "</div></div>" + (on ? "" : waBtn(g, m, c)) + "</div>";
   }).join("");
-  var ar = arrears(g), arh = ar.length ? "<h2>متأخرات من أدوار سابقة (" + ar.length + ")</h2><div class=\"card\">" + ar.map(function (a) {
+  var ar = arrears(g), arh = ar.length ? "<h2>متأخرات من أدوار سابقة (" + ar.length + ")</h2><div class=\"mu\" style=\"margin:-4px 2px 8px\">ما يُسدَّد من المتأخرات يُسلَّم خارج التطبيق للمستفيد في ذلك الدور.</div><div class=\"card\">" + ar.map(function (a) {
     return '<div class="pay"><button class="tg" data-act="pay" data-r="' + a.r + '" data-m="' + a.m.id + '" aria-label="تسجيل الدفع"></button><div class="grow"><b>' + esc(a.m.name) + '</b><div class="mu">الدور ' + (a.r + 1) + "</div></div>" + waBtn(g, a.m, a.r) + "</div>";
   }).join("") + "</div>" : "";
-  return '<div class="card hero"><div class="mu">الدور ' + (c + 1) + " من " + n + " · " + dfmt(roundDate(g, c)) + '</div><div class="mu" style="margin-top:6px">المستفيد</div><div class="big">' + esc(b.name) + '</div><div style="font-weight:800;color:var(--ok)">' + fmt(pot(g)) + " دج</div>" +
+  return '<div class="card hero"><div class="mu">الدور ' + (c + 1) + " من " + n + " · " + dfmt(roundDate(g, c)) + '</div><div class="mu" style="margin-top:6px">المستفيد</div><div class="big">' + esc(b.name) + '</div><div class="mu" style="margin-top:2px">المبلغ الكامل ' + fmt(pot(g)) + ' دج</div><div style="font-weight:800;color:var(--ok)">المحصَّل الآن ' + fmt(pc * g.amount) + " دج</div>" +
     '<div class="bar"><i style="width:' + Math.round(pc / n * 100) + '%"></i></div><div class="mu" style="margin-top:4px">دفع ' + pc + " من " + n + "</div></div>" +
     '<div class="card">' + rows + "</div>" +
-    '<button class="btn go" data-act="deliver">' + (all ? "تسليم المبلغ إلى " : "تسليم المبلغ (لم يكتمل) إلى ") + esc(b.name) + "</button>" +
+    '<button class="btn go" data-act="deliver">' + (all ? "تسليم " : "تسليم ما جُمع ") + fmt(pc * g.amount) + " دج إلى " + esc(b.name) + "</button>" +
     '<button class="btn line" data-act="pick" style="margin-top:8px">🎲 سحب القرعة لهذا الدور</button>' + arh;
 }
 function tabOrder(g) {
   var c = cur(g), n = g.order.length;
   var rows = g.order.map(function (id, i) {
-    var m = mem_(g, id), st = g.received[i] ? '<span class="chip ok">استلم ' + dfmt(g.received[i]) + "</span>" : i === c ? '<span class="chip go">الدور الحالي</span>' : '<span class="chip">قادم</span>';
+    var m = mem_(g, id), st = g.received[i] ? '<span class="chip ok">استلم ' + fmt((g.potAt && g.potAt[i]) || pot(g)) + " دج · " + dfmt(g.received[i]) + "</span>" : i === c ? '<span class="chip go">الدور الحالي</span>' : '<span class="chip">قادم</span>';
     var mv = i >= c && !g.received[i] ? '<button class="mini" data-act="mv" data-i="' + i + '" data-d="-1" ' + (i <= c ? "disabled" : "") + ' aria-label="للأعلى">▲</button><button class="mini" data-act="mv" data-i="' + i + '" data-d="1" ' + (i >= n - 1 ? "disabled" : "") + ' aria-label="للأسفل">▼</button>' : "";
     return '<div class="pay"><div class="num ' + (g.received[i] ? "done" : i === c ? "cur" : "") + '">' + (i + 1) + '</div><div class="grow"><b>' + esc(m ? m.name : "؟") + '</b><div class="mu">' + dfmt(roundDate(g, i)) + "</div>" + st + "</div>" + mv + "</div>";
   }).join("");
@@ -318,8 +318,10 @@ var A = {
   pay: function (d) { var g = G(UI.gid), k = d.r + ":" + d.m; if (g.paid[k]) delete g.paid[k]; else g.paid[k] = Date.now(); save(); render(); },
   deliver: function () {
     var g = G(UI.gid), c = cur(g), b = mem_(g, g.order[c]), pc = paidCount(g, c), n = g.order.length;
-    if (pc < n && !confirm("لم يدفع " + (n - pc) + " من الأعضاء. هل تسلّم المبلغ إلى " + b.name + " على أي حال؟")) return;
-    g.received[c] = Date.now(); (g.potAt = g.potAt || {})[c] = pot(g); save(); render(); toast("تم تسليم الدور " + (c + 1) + " ✓");
+    var amt = pc * g.amount;
+    if (pc === 0) return toast("لم يُسجَّل أي دفع في هذا الدور");
+    if (!confirm((pc < n ? "لم يدفع " + (n - pc) + " من الأعضاء، والمحصَّل " + fmt(amt) + " من " + fmt(pot(g)) + " دج.\n" : "") + "تسليم " + fmt(amt) + " دج إلى " + b.name + "؟")) return;
+    g.received[c] = Date.now(); (g.potAt = g.potAt || {})[c] = amt; save(); render(); toast("تم تسليم " + fmt(amt) + " دج ✓");
   },
   undo: function () { var g = G(UI.gid), c = cur(g); if (c > 0 && confirm("التراجع عن تسليم الدور " + c + "؟")) { delete g.received[c - 1]; save(); render(); } },
   mv: function (d) {
