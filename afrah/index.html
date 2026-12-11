@@ -173,6 +173,7 @@ function bookPeople() {
 
 /* ---- حاسبة الوليمة ---- */
 var FEAST_DEF = [["لحم (غنم / عجل)", "كغ", 0.25, 2000], ["سميد / كسكسي", "كغ", 0.13, 150], ["خضر", "كغ", 0.2, 120], ["حمص وبقول", "كغ", 0.02, 300], ["زيت وسمن", "لتر", 0.04, 250], ["سلطة وفواكه", "كغ", 0.15, 200], ["خبز", "قطعة", 1, 15], ["مشروبات", "لتر", 1.5, 70], ["حلويات", "قطعة", 3, 30]];
+var FEAST_SUG = [["دجاج", "كغ", 0.2, 450], ["سمك", "كغ", 0.2, 900], ["رز", "كغ", 0.08, 150], ["معكرونة / شخشوخة / رشتة (عجين)", "كغ", 0.1, 140], ["بطاطا", "كغ", 0.15, 80], ["لبن / رايب", "لتر", 0.2, 120], ["جبن", "كغ", 0.02, 600], ["زيتون", "كغ", 0.03, 400], ["مرق / صلصة", "لتر", 0.15, 150], ["قهوة وشاي (حصة)", "قطعة", 1, 25], ["ماء", "لتر", 1, 25], ["مثلجات / فاكهة", "قطعة", 1, 60], ["كعك وحلوى تقليدية", "قطعة", 2, 40]];
 var SHEEP_KG = 15;
 function sheepWord(n) { return n === 1 ? "خروف واحد" : n === 2 ? "خروفان" : n <= 10 ? n + " خرفان" : n + " خروفًا"; }
 function feastOf(e) {
@@ -464,12 +465,15 @@ var A = {
   },
   feastitem: async function (d) {
     var e = cur(), f = feastOf(e), i = f.items.filter(function (x) { return x.id === d.id; })[0]; if (!i) return;
-    var r = await ask({ title: i.n, fields: [{ label: "الكمية للشخص الواحد (" + i.u + ")", value: i.per, attrs: 'type="number" step="any" min="0"' }, { label: "السعر (دج / " + i.u + ")", value: i.p, attrs: 'type="number" step="any" min="0"' }, { label: "إجراء", value: "keep", options: [["keep", "حفظ"], ["del", "🗑 حذف المادة"]] }], ok: "تطبيق", validate: function (v) { return v[2] === "del" ? "" : !(+v[0] >= 0) || !(+v[1] >= 0) ? "أدخل أرقامًا صحيحة" : ""; } }); if (!r) return;
-    if (r[2] === "del") f.items = f.items.filter(function (x) { return x !== i; }); else { i.per = +r[0]; i.p = +r[1]; } save(); render();
+    var r = await ask({ title: "تعديل: " + i.n, fields: [{ label: "الاسم", value: i.n, attrs: 'maxlength="40"' }, { label: "الوحدة", value: i.u, options: [["كغ", "كغ"], ["لتر", "لتر"], ["قطعة", "قطعة"]] }, { label: "الكمية للشخص الواحد", value: i.per, attrs: 'type="number" step="any" min="0"' }, { label: "السعر (دج للوحدة)", value: i.p, attrs: 'type="number" step="any" min="0"' }, { label: "إجراء", value: "keep", options: [["keep", "حفظ التعديلات"], ["del", "🗑 حذف المادة"]] }], ok: "تطبيق", validate: function (v) { return v[4] === "del" ? "" : !v[0].trim() ? "اكتب الاسم" : !(+v[2] >= 0) || !(+v[3] >= 0) ? "أدخل أرقامًا صحيحة" : ""; } }); if (!r) return;
+    if (r[4] === "del") f.items = f.items.filter(function (x) { return x !== i; }); else { i.n = r[0].trim(); i.u = r[1]; i.per = +r[2]; i.p = +r[3]; } save(); render();
   },
   feastadd: async function () {
-    var e = cur(), f = feastOf(e), r = await ask({ title: "مادة جديدة", fields: [{ label: "الاسم", value: "", attrs: 'maxlength="40"' }, { label: "الوحدة", value: "كغ", options: [["كغ", "كغ"], ["لتر", "لتر"], ["قطعة", "قطعة"]] }, { label: "الكمية للشخص الواحد", value: "", attrs: 'type="number" step="any" min="0"' }, { label: "السعر (دج للوحدة)", value: "", attrs: 'type="number" step="any" min="0"' }], ok: "إضافة", validate: function (v) { return !v[0].trim() ? "اكتب الاسم" : !(+v[2] > 0) ? "اكتب الكمية للشخص" : !(+v[3] >= 0) ? "اكتب السعر" : ""; } }); if (!r) return;
-    f.items.push({ id: uid(), n: r[0].trim(), u: r[1], per: +r[2], p: +r[3] }); save(); render();
+    var e = cur(), f = feastOf(e), sug = FEAST_SUG.filter(function (x) { return !f.items.some(function (i) { return i.n === x[0]; }); });
+    var r = await ask({ title: "إضافة مادة للوليمة", text: "اختر من المقترحات، أو اكتب أي مادة أو طبق تريده في الخانة الثانية.", fields: [{ label: "اختر من المقترحات", value: "", options: [["", "— اكتب مادة بنفسي —"]].concat(sug.map(function (x, k) { return [String(k), x[0] + " (" + x[2] + " " + x[1] + " للشخص)"]; })) }, { label: "أو اكتب الاسم", value: "", attrs: 'maxlength="40" placeholder="مثال: مرقة، رز، بطاطا مقلية…"' }, { label: "الوحدة", value: "كغ", options: [["كغ", "كغ"], ["لتر", "لتر"], ["قطعة", "قطعة"]] }, { label: "الكمية للشخص الواحد", value: "", attrs: 'type="number" step="any" min="0"' }, { label: "السعر (دج للوحدة)", value: "", attrs: 'type="number" step="any" min="0"' }], ok: "إضافة",
+      validate: function (v) { if (v[0] !== "") return ""; return !v[1].trim() ? "اختر مادة أو اكتب اسمها" : !(+v[3] > 0) ? "اكتب الكمية للشخص" : !(+v[4] >= 0) || v[4] === "" ? "اكتب السعر" : ""; } }); if (!r) return;
+    var x = r[0] !== "" ? sug[+r[0]] : null, name = r[1].trim() || (x && x[0]);
+    f.items.push({ id: uid(), n: name, u: r[3] ? r[2] : x ? x[1] : r[2], per: r[3] !== "" ? +r[3] : x[2], p: r[4] !== "" ? +r[4] : x[3] }); save(); render(); toast("تمت الإضافة ✓");
   },
   feasttobudget: async function () {
     var e = cur(), c = feastCalc(e); if (!await yes({ title: "إضافة إلى الميزانية؟", text: "يُضاف بند «الوليمة» بتكلفة " + fmt(c.total) + " دج" + (e.costs.some(function (x) { return x.item === "الوليمة"; }) ? " (يُحدَّث البند الموجود)" : "") + ".", ok: "أضف" })) return;
