@@ -417,9 +417,9 @@ function sheetHTML() {
 function licText() { var l = UI.lic; return l.s === "TRIAL" ? "تجربة مجانية (" + l.left + " أيام)" : l.s === "LICENSED" ? (l.until ? "ساري حتى " + dfmt(l.until) : "ساري بلا انتهاء") : "منتهٍ"; }
 function menuHTML() {
   return "<h3>القائمة</h3><div class=\"card mu\" style=\"line-height:1.9\">الاشتراك: <b style=\"color:var(--ink)\">" + licText() + '</b><br>رمز جهازك: <b dir="ltr" style="color:var(--ink)">' + PRETTY + "</b>" + (lg(P + "o_key") && UI.lic.s === "LICENSED" ? '<br>مفتاح التفعيل: <b dir="ltr" style="color:var(--ok)">' + esc(lg(P + "o_key")) + "</b>" : "") + '</div>' +
-    '<button class="btn line" data-act="sheet" data-v="lic">طلب تفعيل / تجديد الاشتراك</button><div class="gap"></div><button class="btn line" data-act="export">💾 حفظ نسخة احتياطية</button><div class="gap"></div>' +
+    '<button class="btn line" data-act="sheet" data-v="lic">طلب تفعيل / تجديد الاشتراك</button><div class="gap"></div><button class="btn line" data-act="export">📤 حفظ أو إرسال نسخة احتياطية (واتساب…)</button><div class="gap"></div>' +
     '<label class="btn line" style="cursor:pointer">📂 استرجاع نسخة احتياطية<input id="imp" type="file" accept=".json,application/json" style="display:none"></label>' +
-    '<div class="mu" style="margin-top:14px;line-height:1.7">بياناتك محفوظة في هذا الجهاز فقط. احفظ نسخة احتياطية قبل تغيير الهاتف أو مسح بيانات المتصفح.</div>';
+    '<div class="mu" style="margin-top:14px;line-height:1.7">بياناتك محفوظة في هذا الجهاز فقط. أرسل نسخة احتياطية إلى نفسك على واتساب من حين لآخر، خصوصًا قبل تغيير الهاتف أو مسح بيانات المتصفح.</div>';
 }
 function licSheet() {
   var wa = "https://wa.me/" + LIC.WHATSAPP + "?text=" + encodeURIComponent("السلام عليكم، أريد تفعيل تطبيق دارت. رمز التفعيل: " + PRETTY);
@@ -432,7 +432,7 @@ function lockScreen() {
   return '<div class="lock"><div style="font-size:48px">🎲</div><h1 style="margin:0">' + (l.why === "revoked" ? "تم إيقاف اشتراكك" : l.why === "ended" ? "انتهى اشتراكك" : "انتهت الفترة التجريبية") + '</h1><div class="mu">رمز تفعيل جهازك</div><div class="code">' + PRETTY + "</div>" +
     '<div class="mu" style="line-height:1.7">اضغط «طلب التفعيل» وسيُفعَّل اشتراكك بعد موافقة البائع. أبقِ هذه الصفحة مفتوحة.</div><div class="fld"><input id="lname" value="' + esc(UI.lockName || "") + '" placeholder="اسمك" maxlength="60" style="text-align:center"></div>' +
     '<button class="btn" data-act="licreq">طلب التفعيل</button>' + (UI.lockMsg ? '<div class="note soft">' + esc(UI.lockMsg) + "</div>" : "") +
-    '<a class="btn line" href="' + wa + '" target="_blank" rel="noopener">تواصل مع البائع عبر واتساب</a><button class="linkbtn" data-act="export">💾 حفظ نسخة من بياناتي</button></div>';
+    '<a class="btn line" href="' + wa + '" target="_blank" rel="noopener">تواصل مع البائع عبر واتساب</a><button class="linkbtn" data-act="export">📤 حفظ أو إرسال نسخة من بياناتي</button></div>';
 }
 function render() {
   var a = document.activeElement; if (a && a.id === "lname" && UI.lic.s === "EXPIRED") return;
@@ -589,8 +589,13 @@ var A = {
   printpdf: function () { var g = G(UI.gid); $("#printarea").innerHTML = printHTML(g); toast("اختر «حفظ بتنسيق PDF» من نافذة الطباعة"); setTimeout(function () { window.print(); }, 700); },
   export: function () {
     DB.lastExport = Date.now(); save();
-    var blob = new Blob([JSON.stringify({ app: "qorea", v: 2, data: DB })], { type: "application/json" }), a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "dart-" + todayISO() + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("تم حفظ النسخة ✓");
+    var fname = "dart-" + todayISO() + ".json", blob = new Blob([JSON.stringify({ app: "qorea", v: 2, data: DB })], { type: "application/json" });
+    function dl() { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast("تم حفظ النسخة ✓"); }
+    try {
+      var f = new File([blob], fname, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: "نسخة احتياطية" }).then(function () { toast("تم ✓"); }).catch(function (e) { if (!e || e.name !== "AbortError") dl(); }); return; }
+    } catch (x) {}
+    dl();
   },
   licreq: function () {
     var inp = $("#lname"), name = ((inp && inp.value) || "").trim() || "دارت";
