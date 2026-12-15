@@ -1586,8 +1586,9 @@ const wrData=()=>S.lang==="fr"?WR_FR:WR_EN;
 function writing(){
   if(S.wi!=null)return wrPrompt();
   const T=S.wt,chips=`<div class="chips" id="slv">${LEVELS.map(l=>`<button class="chip ${S.stl===l.id?"on":""}" data-v="${l.id}">${l.ic} ${l.id}</button>`).join("")}</div>`;
-  const tabs=[["tr","🔁 ترجم واكتب"],["fr","📝 كتابة حرة"]];
-  let body=chips;
+  const tabs=[["tr","🔁 ترجم واكتب"],["fr","📝 كتابة حرة"],["fx","✨ صحّح جملتي"]];
+  let body=T==="fx"?"":chips;
+  if(T==="fx")return fixView(tabs);
   if(T==="tr")body+=`<div class="card" style="text-align:center"><div style="font-size:42px">🔁</div><b>ترجم الجملة واكتبها</b><div class="note">10 جمل من مستوى ${S.stl}: تقرأ الجملة بالدارجة وتكتبها بـ${LN().ar}، ثم يُبيَّن لك الصحيح والكلمات الناقصة.</div><button class="btn" id="wtr">ابدأ</button></div>`;
   else body+=wrData().map((x,i)=>x.lv===S.stl?`<div class="card les" data-i="${i}"><div class="ic">${x.ic}</div><div><b>${x.t}</b><div class="ex">${S.wr[S.lang+i]?"✅ كتبتها":x.min+" كلمات على الأقل"}</div></div></div>`:"").join("")||"";
   app.innerHTML=`<h2>✍️ الكتابة (${LN().ar})</h2><div class="chips" id="wts">${tabs.map(t=>`<button class="chip ${T===t[0]?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>`+body;
@@ -1595,6 +1596,23 @@ function writing(){
   $("#slv").onclick=e=>{const v=e.target.dataset.v;if(v){S.stl=v;writing()}};
   app.querySelectorAll(".les").forEach(c=>c.onclick=()=>{S.wi=+c.dataset.i;writing();scrollTo(0,0)});
   const b=$("#wtr");if(b)b.onclick=()=>wrTranslate();
+}
+function fixView(tabs){
+  app.innerHTML=`<h2>✍️ الكتابة (${LN().ar})</h2><div class="chips" id="wts">${tabs.map(t=>`<button class="chip ${S.wt===t[0]?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>
+  <div class="card"><div style="font-size:34px;text-align:center">✨</div><b>صحّح جملتي أو فقرتي</b><div class="note">اكتب بـ${LN().ar} أي جملة أو فقرة قصيرة، والمدرّس الذكي يبيّن أخطاءك بالعربية ويعطيك النص الصحيح وصياغة أجمل.</div>
+  <div class="chips" id="slv">${LEVELS.map(l=>`<button class="chip ${S.stl===l.id?"on":""}" data-v="${l.id}">${l.ic} ${l.id}</button>`).join("")}</div>
+  <textarea id="fxt" rows="5" autocomplete="off" spellcheck="false" style="width:100%;padding:12px;font-size:17px;border:2px solid var(--line);border-radius:12px;direction:ltr;text-align:left;line-height:1.6" placeholder="${S.lang==="fr"?"Écrivez ici…":"Write here…"}">${esc(S.fxt||"")}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" id="fxb">✨ صحّح</button></div><div id="fxr"></div></div>`;
+  $("#wts").onclick=e=>{const t=e.target.dataset.t;if(t){S.wt=t;writing()}};
+  $("#slv").onclick=e=>{const v=e.target.dataset.v;if(v){S.fxt=$("#fxt").value;S.stl=v;fixView(tabs)}};
+  $("#fxb").onclick=async()=>{
+    const v=$("#fxt").value.trim();S.fxt=v;if(v.split(/\s+/).length<2){$("#fxr").innerHTML=`<div class="note">اكتب جملة على الأقل.</div>`;return}
+    if(!aiOn()){$("#fxr").innerHTML=`<div class="note" style="color:#b45309">🤖 التصحيح الذكي يحتاج مفتاح Gemini المجاني (أو يعمل تلقائياً داخل Claude). <button class="btn sec" id="fxs">⚙️ الإعدادات</button></div>`;$("#fxs").onclick=aiSettings;return}
+    const b=$("#fxb");b.disabled=true;$("#fxr").innerHTML=`<div class="note">🤖 جارٍ التصحيح…</div>`;
+    try{const r=await aiText(fixPrompt(v,S.stl),900);$("#fxr").innerHTML=`<div class="card" style="white-space:pre-wrap;line-height:1.8;margin-top:8px">${esc(r)}</div>`;save()}
+    catch(e){$("#fxr").innerHTML=`<div class="note" style="color:#dc2626">${esc(AIERR[e.code]||"تعذّر التصحيح الآن. حاول لاحقاً.")}</div>`}
+    b.disabled=false;
+  };
 }
 function wrTranslate(){
   const B=bank(),lvI=LEVELS.findIndex(l=>l.id===S.stl);
@@ -1615,7 +1633,7 @@ function wrTranslate(){
 }
 function wrPrompt(){
   const x=wrData()[S.wi],key=S.lang+S.wi;
-  app.innerHTML=`<button class="back">→ رجوع</button><h2>${x.ic} ${x.t}</h2><div class="card"><div style="line-height:1.9">${x.p}</div><div class="note">✏️ الحد الأدنى: ${x.min} كلمات · استعمل العبارات المقترحة:</div><div style="direction:ltr;text-align:left;display:flex;flex-wrap:wrap;gap:6px">${x.ph.map(p=>`<span class="pill en">${esc(p)}</span>`).join("")}</div></div><div class="card"><textarea id="wt" rows="7" autocomplete="off" autocapitalize="sentences" spellcheck="false" style="width:100%;padding:12px;font-size:17px;border:2px solid var(--line);border-radius:12px;direction:ltr;text-align:left;line-height:1.6" placeholder="${S.lang==="fr"?"Écrivez ici…":"Write here…"}">${esc((S.wr[key]||{}).t||"")}</textarea><div class="ex" id="wcn" style="text-align:left;direction:ltr">0 words</div><div class="row" style="margin-top:6px"><button class="btn" id="wchk">✔ افحص كتابتي</button>${geminiOn()?` <button class="btn sec" id="wai">🤖 تصحيح بالذكاء الاصطناعي</button>`:""} <button class="btn sec" id="wmd">👁 النموذج</button></div><div id="wres"></div></div>`;
+  app.innerHTML=`<button class="back">→ رجوع</button><h2>${x.ic} ${x.t}</h2><div class="card"><div style="line-height:1.9">${x.p}</div><div class="note">✏️ الحد الأدنى: ${x.min} كلمات · استعمل العبارات المقترحة:</div><div style="direction:ltr;text-align:left;display:flex;flex-wrap:wrap;gap:6px">${x.ph.map(p=>`<span class="pill en">${esc(p)}</span>`).join("")}</div></div><div class="card"><textarea id="wt" rows="7" autocomplete="off" autocapitalize="sentences" spellcheck="false" style="width:100%;padding:12px;font-size:17px;border:2px solid var(--line);border-radius:12px;direction:ltr;text-align:left;line-height:1.6" placeholder="${S.lang==="fr"?"Écrivez ici…":"Write here…"}">${esc((S.wr[key]||{}).t||"")}</textarea><div class="ex" id="wcn" style="text-align:left;direction:ltr">0 words</div><div class="row" style="margin-top:6px"><button class="btn" id="wchk">✔ افحص كتابتي</button>${aiOn()?` <button class="btn sec" id="wai">🤖 تصحيح بالذكاء الاصطناعي</button>`:""} <button class="btn sec" id="wmd">👁 النموذج</button></div><div id="wres"></div></div>`;
   $(".back").onclick=()=>{S.wi=null;writing()};
   const ta=$("#wt"),cnt=()=>{const n=(ta.value.trim().match(/\S+/g)||[]).length;$("#wcn").textContent=n+" words"};ta.oninput=cnt;cnt();
   $("#wmd").onclick=()=>{$("#wres").insertAdjacentHTML("beforeend",`<div class="note" style="direction:ltr;text-align:left;margin-top:8px"><b>نموذج:</b> ${esc(x.model)}</div>`);$("#wmd").remove()};
@@ -1630,12 +1648,12 @@ function wrPrompt(){
     ];
     const ok=checks.filter(c=>c[0]).length,pass=n>=x.min&&ok>=checks.length*.7;
     S.wr[key]={t:v,d:dnum()};if(pass&&!S.wr[key].x){S.wr[key].x=1;addXP(25)}save();sfx(pass);
-    $("#wres").innerHTML=`<div style="margin-top:10px">${checks.map(c=>`<div>${c[0]?"✅":"⬜"} ${c[1]}</div>`).join("")}</div><div style="margin-top:8px;font-weight:700">${pass?"أحسنت! كتابة جيدة (+25 نقطة)":"أضف المزيد وأعد الفحص"}</div><div class="note">الفحص هنا شكلي (طول، علامات، كلمات مطلوبة). لمراجعة الأخطاء النحوية قارن بالنموذج${geminiOn()?" أو استعمل التصحيح الذكي":" أو فعّل مفتاح Gemini في تبويب المحادثة"}.</div>`;
+    $("#wres").innerHTML=`<div style="margin-top:10px">${checks.map(c=>`<div>${c[0]?"✅":"⬜"} ${c[1]}</div>`).join("")}</div><div style="margin-top:8px;font-weight:700">${pass?"أحسنت! كتابة جيدة (+25 نقطة)":"أضف المزيد وأعد الفحص"}</div><div class="note">الفحص هنا شكلي (طول، علامات، كلمات مطلوبة). لمراجعة الأخطاء النحوية قارن بالنموذج${aiOn()?" أو استعمل التصحيح الذكي":" أو فعّل مفتاح Gemini في تبويب المحادثة"}.</div>`;
   };
   const ai=$("#wai");if(ai)ai.onclick=async()=>{
     const v=ta.value.trim();if(v.split(/\s+/).length<4){$("#wres").innerHTML="اكتب نصاً أطول أولاً.";return}
     ai.disabled=true;$("#wres").innerHTML=`<div class="note">🤖 جارٍ التصحيح…</div>`;
-    try{const r=await gemini([{role:"user",content:`You are a kind ${LEn()} teacher for Algerian learners (level ${x.lv}). Task given to the student: "${x.t}". Student text:\n"""${v}"""\nReply in Arabic (simple Algerian-friendly Modern Arabic) with: 1) a short overall comment, 2) a list of the mistakes (quote the wrong part in ${LEn()}, give the correction, explain briefly in Arabic), 3) the fully corrected text in ${LEn()}. Be concise.`}],900);
+    try{const r=await aiText(fixPrompt(v,x.lv)+"\nTask given to the student: "+x.t,900);
       $("#wres").innerHTML=`<div class="card" style="white-space:pre-wrap;line-height:1.8;margin-top:8px">${esc(r)}</div>`;addXP(5)}
     catch(e){$("#wres").innerHTML=`<div class="note" style="color:#dc2626">تعذّر التصحيح الآن (${esc(e.code||"خطأ")}). حاول لاحقاً.</div>`}
     ai.disabled=false;
@@ -1798,6 +1816,12 @@ function islesson(){
 /* ---------- GEMINI (user's own free key) ---------- */
 const AI={get(){try{return JSON.parse(localStorage.getItem("zemmora_ai")||"{}")}catch(e){return{}}},set(o){try{localStorage.setItem("zemmora_ai",JSON.stringify(o))}catch(e){}}};
 const geminiOn=()=>!HAS_AI&&!!AI.get().key;
+const aiOn=()=>HAS_AI||geminiOn();
+async function aiText(prompt,maxTok){
+  if(HAS_AI){const sm=await getSample();if(!sm)throw{code:"none"};const r=await sm(prompt,{cache:false,modelTier:"quick"});if(!r||!r.text)throw{code:"empty"};return r.text}
+  return gemini([{role:"user",content:prompt}],maxTok||900);
+}
+function fixPrompt(v,lv){const ln=LEn();return `You are a kind ${ln} teacher for Algerian Arabic speakers (level ${lv}). Student text:\n\"\"\"${v}\"\"\"\nReply in simple Arabic (Modern Arabic easy for Algerians, no long theory) with exactly these parts:\n1) تعليق قصير.\n2) الأخطاء: for each mistake quote the wrong part in ${ln}, the correction, and a one-line Arabic reason. Write \"لا أخطاء\" if none.\n3) النص الصحيح كاملاً (in ${ln}).\n4) جملة بديلة أجمل أو أكثر طبيعية (in ${ln}) with Arabic translation.\nBe concise.`}
 async function gemini(hist,maxTok,onText){
   const a=AI.get(),model=a.model||"gemini-flash-latest";
   const h=hist.length>14?[hist[0],...hist.slice(-12)]:hist;
